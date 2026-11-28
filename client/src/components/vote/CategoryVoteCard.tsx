@@ -44,6 +44,7 @@ const CategoryVoteCard = (p: Props) => {
     const locked = lockedNominees(category.nominees, p.myMemberId)
     const pebbles = nomineePebbles(options)
     const isGroup = category.nominee_mode === "group"
+    const memberNames = Object.fromEntries(p.members.map((m) => [m.id, m.name]))
     const secRef = useRef<HTMLElement | null>(null)
     // A new error with Try again: move focus to it only when focus was already inside this category.
     useEffect(() => {
@@ -101,7 +102,7 @@ const CategoryVoteCard = (p: Props) => {
                             className={`flex min-h-16 w-full items-center gap-3 rounded-card p-3 text-left transition-colors duration-150 motion-reduce:transition-none ${on ? `${c.bg} ${c.text}` : "bg-surface"} ${readOnly ? "opacity-70" : "cursor-pointer active:scale-[0.99]"}`}
                         >
                             {group ? (
-                                <GroupAvatars memberIds={n.member_ids} size={40} ringClass={on ? "ring-white/50" : "ring-surface"} />
+                                <GroupAvatars memberIds={n.member_ids} names={memberNames} size={40} ringClass={on ? "ring-white/50" : "ring-surface"} />
                             ) : (
                                 <Avatar
                                     id={nomineeKey(n)}
@@ -141,7 +142,7 @@ const CategoryVoteCard = (p: Props) => {
                                 onClick={() => setLockedPick(n.display_name)}
                                 className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-card border border-dashed border-label-3 p-3 text-left text-label-2"
                             >
-                                <GroupAvatars memberIds={n.member_ids} size={40} ringClass="ring-bg" />
+                                <GroupAvatars memberIds={n.member_ids} names={memberNames} size={40} ringClass="ring-bg" />
                                 <span className="min-w-0 flex-1">
                                     <span className="block break-words text-headline">{n.display_name}</span>
                                     <span className="block text-footnote">You're in this group</span>

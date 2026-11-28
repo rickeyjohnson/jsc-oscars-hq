@@ -12,7 +12,9 @@ export const PATCH_NOTES: readonly PatchNote[] = [
             "Ballots that are published but not open yet stay hidden until their open time.",
             "Group categories keep the size you pick, and the category list shows \"Groups of N\".",
             "Importing categories: a comma now splits name from description, and quotes keep a comma inside a name.",
-            "Committee: Save draft on every step of the ballot builder, and results can be revealed with a tie left as a tie.",
+            "Results podium: group winners show their members' faces too.",
+            "Home reminds you when a ballot you haven't finished closes within a day.",
+            "Committee: Preview as member on a ballot, Save draft on every step of the builder, and results can be revealed with a tie left as a tie.",
         ],
     },
     {

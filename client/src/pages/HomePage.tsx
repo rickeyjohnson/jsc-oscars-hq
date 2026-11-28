@@ -18,6 +18,8 @@ import { useHomeData } from "./home/useHomeData"
 import { useStatsData } from "./stats/useStatsData"
 import { useMyocHome } from "./home/useMyocHome"
 import { myocHomeView } from "../lib/myoc"
+import { closingSoonReminder } from "../lib/voting"
+import { closesShort } from "../lib/time"
 import { HomeWidget } from "./home/widgets"
 import { FirstRunGuide } from "./FirstRunGuide"
 import { hasSeenGuide, markGuideSeen } from "../ui/logic/firstRun"
@@ -58,6 +60,7 @@ const HomeBody = ({ userId, isCommittee, name, memberId, imageUrl, hold }: { use
     // The MYOC card only exists while there is a window to show: no placeholder cell otherwise.
     // undefined = still loading: hold the cell as a skeleton so the card does not pop in and shift the grid.
     const showMyoc = myoc === undefined || (myoc !== null && myocHomeView(myoc.window, myoc.sent, now) !== null)
+    const reminder = state.data && !totalFailure ? closingSoonReminder(state.data.summaries, now) : null
     const memberWidgets = widgets.filter((w) => !w.adminOnly && (w.id !== "myoc" || showMyoc))
     const committeeWidgets = isCommittee ? widgets.filter((w) => w.adminOnly) : []
 
@@ -86,6 +89,15 @@ const HomeBody = ({ userId, isCommittee, name, memberId, imageUrl, hold }: { use
             <div className="mx-auto max-w-[1280px]">
                 <p className="mb-4 text-title-1 sm:text-large-title">{name ? `Hey ${name}.` : "Hey."}</p>
                 {totalFailure && <ErrorState title="Couldn't load Home" body="Check your connection and try again." onRetry={state.reload} />}
+                {reminder && (
+                    <Link to={`/app/ballots/${reminder.ballot.id}`} className="mb-4 flex min-h-11 items-center justify-between gap-3 rounded-card bg-surface p-3">
+                        <span className="min-w-0">
+                            <span className="block text-headline">{reminder.left} {reminder.left === 1 ? "category" : "categories"} left on {reminder.ballot.name}</span>
+                            <span className="block text-footnote font-bold text-warn">{closesShort(new Date(reminder.ballot.closes_at), now)}</span>
+                        </span>
+                        <span className="shrink-0 text-subhead font-bold">Vote</span>
+                    </Link>
+                )}
                 <div className={GRID}>
                     {!totalFailure && memberWidgets.map((w) => (
                         <div key={w.id} className={`h-full [&>section]:h-full min-w-0 ${w.span === 2 ? "col-span-2" : ""}`}>

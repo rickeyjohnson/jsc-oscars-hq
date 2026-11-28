@@ -22,6 +22,7 @@ export function RevealCard({ card, index, avatars }: { card: ResultCard; index: 
                                 slot: e.slot,
                                 name: e.name,
                                 sub: e.tieLabel,
+                                memberIds: e.memberIds.length > 1 ? e.memberIds : undefined,
                                 avatarUrl: e.memberIds.length === 1 ? (avatars[e.memberIds[0]] ?? null) : null,
                             }))}
                         />

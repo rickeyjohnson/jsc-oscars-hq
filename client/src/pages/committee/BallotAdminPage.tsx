@@ -358,6 +358,9 @@ const BallotAdminPage = () => {
 
                 <div className="space-y-5 lg:col-start-1">
                     <NextCard next={next} blockers={blockers} busy={busy} onPrimary={goPrimary}>
+                        <Button to={`/app/profile/ballots/${sel.id}/preview`} variant="secondary" size="md" fullWidth>
+                            Preview as member
+                        </Button>
                         {phase === "draft" && (
                             <Button to={`/app/profile/ballots/create?draft=${sel.id}`} variant="secondary" size="md" fullWidth>
                                 Edit draft

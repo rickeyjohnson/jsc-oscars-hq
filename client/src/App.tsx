@@ -27,6 +27,7 @@ import WrappedPage from "./pages/stats/WrappedPage"
 import TrophyShelf from "./pages/labs/TrophyShelf"
 import ManageBallotsPage from "./pages/committee/ManageBallotsPage"
 import BallotAdminPage from "./pages/committee/BallotAdminPage"
+import BallotPreviewPage from "./pages/committee/BallotPreviewPage"
 import SubmitBallotPage from "./pages/SubmitBallotPage"
 import ReleasePage from "./pages/committee/ReleasePage"
 import MemberNamesPage from "./pages/committee/MemberNamesPage"
@@ -119,6 +120,7 @@ const App = () => {
                         <Route path="profile/ballots/create" element={<BallotBuilderPage />} />
                         <Route path="profile/ballots" element={<ManageBallotsPage />} />
                         <Route path="profile/ballots/:ballotId" element={<BallotAdminPage />} />
+                        <Route path="profile/ballots/:ballotId/preview" element={<BallotPreviewPage />} />
                         <Route path="profile/members" element={<MemberNamesPage />} />
                         <Route path="profile/release" element={<ReleasePage />} />
                     </Route>

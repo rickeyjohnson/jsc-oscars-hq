@@ -2,10 +2,11 @@ import { motion } from "motion/react"
 import { ordinal } from "../lib/resultsView"
 import { Avatar } from "./Avatar"
 import { Chip } from "./Chip"
+import { GroupAvatars } from "./GroupAvatars"
 import { spring } from "./motion"
 import type { AvatarRing, AvatarSize } from "./logic/variants"
 
-export type PodiumItem = { key: string; slot: 1 | 2 | 3; name: string; sub?: string | null; tag?: string | null; avatarUrl?: string | null }
+export type PodiumItem = { key: string; slot: 1 | 2 | 3; name: string; sub?: string | null; tag?: string | null; avatarUrl?: string | null; /** A group: show these members as overlapping faces. */ memberIds?: string[] }
 
 // Fixed flat colors: gold, silver-blue, bronze. Heights in px; hero is x1.4.
 const BLOCK: Record<1 | 2 | 3, { height: number; box: string; ring: AvatarRing; avatar: AvatarSize; heroAvatar: AvatarSize; order: string }> = {
@@ -24,7 +25,11 @@ export function Podium({ items, variant = "card", animate = false, onColor = fal
                 const h = Math.round(b.height * (hero ? 1.4 : 1))
                 return (
                     <li key={item.key} className={`flex-1 min-w-0 text-center ${b.order}`}>
-                        {(item.avatarUrl || faceRing) && (
+                        {item.memberIds && item.memberIds.length > 1 ? (
+                            <div className="mb-2 flex justify-center">
+                                <GroupAvatars memberIds={item.memberIds} size={hero ? 40 : 32} ringClass="ring-surface" />
+                            </div>
+                        ) : (item.avatarUrl || faceRing) && (
                             <div className="mb-2 flex justify-center">
                                 <Avatar id={item.key} name={item.name} src={item.avatarUrl} size={hero ? b.heroAvatar : b.avatar} ring={faceRing ?? b.ring} decorative />
                             </div>

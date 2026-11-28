@@ -182,3 +182,12 @@ export const creditLine = (c: { credit_member_ids?: string[] }, members: { id: s
 /** The short "who can be picked" line for a category in the builder: Everyone, Groups of 4, or N options. */
 export const optionsLabel = (c: { nominee_mode: string; group_size?: number | null; nominees: unknown[] }): string =>
     c.nominee_mode === "everyone" ? "Everyone" : c.nominee_mode === "group" ? `Groups of ${c.group_size ?? 2}` : `${c.nominees.length} ${c.nominees.length === 1 ? "option" : "options"}`
+
+/** The ballot to nudge about on Home: open, not fully voted, closing within `withinHours`. The soonest one wins. Null when nothing needs a nudge. */
+export const closingSoonReminder = (summaries: BallotSummary[], now: Date, withinHours = 24): { ballot: BallotSummary; left: number } | null => {
+    const limit = now.getTime() + withinHours * 3_600_000
+    const due = summaries
+        .filter((b) => b.status !== "draft" && ballotCardStatus(b, b.category_count, b.my_vote_count, now) === "open" && new Date(b.closes_at).getTime() <= limit)
+        .sort((a, b) => new Date(a.closes_at).getTime() - new Date(b.closes_at).getTime())[0]
+    return due ? { ballot: due, left: Math.max(1, due.category_count - due.my_vote_count) } : null
+}

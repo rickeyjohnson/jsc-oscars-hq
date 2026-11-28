@@ -439,11 +439,11 @@ describe("VotePage group category", () => {
         expect(castVote).not.toHaveBeenCalled()
     })
 
-    it("non-member options take pebbles in list order", async () => {
+    it("group options show their members' faces", async () => {
         await loaded(ballot({ categories: groupCats() }))
         const r = within(section(C1)).getAllByRole("radio")
-        expect(r[0].querySelector("span")?.className).toMatch(/pebble-strawberry/)
-        expect(r[1].querySelector("span")?.className).toMatch(/pebble-cherry/)
+        expect(r[0].textContent).toMatch(/A.*B/) // Ann & Bo
+        expect(r[1].textContent).toMatch(/C.*D/) // Cy & Di
     })
 
     it("a group of people that already exists is selected, not duplicated", async () => {
