@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Check, Lock } from "lucide-react"
+import { Check } from "lucide-react"
 import type { Category, Member } from "../../types"
 import { creditLine, groupCandidates, groupLimits, lockedNominees, nomineeKey, nomineePebbles, selectableNominees, type VoteMessage } from "../../lib/voting"
 import { Avatar } from "../../ui/Avatar"
