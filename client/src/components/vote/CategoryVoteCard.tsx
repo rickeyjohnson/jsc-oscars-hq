@@ -3,6 +3,7 @@ import { Check, Lock } from "lucide-react"
 import type { Category, Member } from "../../types"
 import { creditLine, groupCandidates, groupLimits, lockedNominees, nomineeKey, nomineePebbles, selectableNominees, type VoteMessage } from "../../lib/voting"
 import { Avatar } from "../../ui/Avatar"
+import { GroupAvatars } from "../../ui/GroupAvatars"
 import { Button, Spinner } from "../../ui/Button"
 import { SheetActions } from "../../ui/SheetActions"
 import { Sheet } from "../../ui/Sheet"
@@ -99,16 +100,20 @@ const CategoryVoteCard = (p: Props) => {
                             }}
                             className={`flex min-h-16 w-full items-center gap-3 rounded-card p-3 text-left transition-colors duration-150 motion-reduce:transition-none ${on ? `${c.bg} ${c.text}` : "bg-surface"} ${readOnly ? "opacity-70" : "cursor-pointer active:scale-[0.99]"}`}
                         >
-                            <Avatar
-                                id={nomineeKey(n)}
-                                name={group ? String(n.member_ids.length) : n.display_name}
-                                src={n.member_ids.length === 1 ? p.avatars[n.member_ids[0]] : null}
-                                size={40}
-                                ring="pebble"
-                                onPebble={on}
-                                pebble={peb}
-                                decorative
-                            />
+                            {group ? (
+                                <GroupAvatars memberIds={n.member_ids} size={40} ringClass={on ? "ring-white/50" : "ring-surface"} />
+                            ) : (
+                                <Avatar
+                                    id={nomineeKey(n)}
+                                    name={n.display_name}
+                                    src={n.member_ids.length === 1 ? p.avatars[n.member_ids[0]] : null}
+                                    size={40}
+                                    ring="pebble"
+                                    onPebble={on}
+                                    pebble={peb}
+                                    decorative
+                                />
+                            )}
                             <span className="min-w-0 flex-1">
                                 <span className="block break-words text-headline">{n.display_name}</span>
                                 {group ? (
@@ -136,9 +141,7 @@ const CategoryVoteCard = (p: Props) => {
                                 onClick={() => setLockedPick(n.display_name)}
                                 className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-card border border-dashed border-label-3 p-3 text-left text-label-2"
                             >
-                                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-fill">
-                                    <Lock className="size-4" />
-                                </span>
+                                <GroupAvatars memberIds={n.member_ids} size={40} ringClass="ring-bg" />
                                 <span className="min-w-0 flex-1">
                                     <span className="block break-words text-headline">{n.display_name}</span>
                                     <span className="block text-footnote">You're in this group</span>

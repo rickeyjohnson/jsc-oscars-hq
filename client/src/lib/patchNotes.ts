@@ -3,6 +3,19 @@ export type PatchNote = { version: string; date: string; title: string; changes:
 /** Newest first. Add an entry here whenever something ships; the newest one is the app's version. */
 export const PATCH_NOTES: readonly PatchNote[] = [
     {
+        version: "1.5.0",
+        date: "Nov 28, 2026",
+        title: "Credit, groups and release polish",
+        changes: [
+            "Group nominees now show their members' faces, overlapping, instead of a head count.",
+            "Credit the idea: a category built from a Make Your Own Categories idea shows \"Idea from ...\" on the vote card, and My stats lists the categories you inspired.",
+            "Ballots that are published but not open yet stay hidden until their open time.",
+            "Group categories keep the size you pick, and the category list shows \"Groups of N\".",
+            "Importing categories: a comma now splits name from description, and quotes keep a comma inside a name.",
+            "Committee: Save draft on every step of the ballot builder, and results can be revealed with a tie left as a tie.",
+        ],
+    },
+    {
         version: "1.4.0",
         date: "Nov 26, 2026",
         title: "Ask Larry",

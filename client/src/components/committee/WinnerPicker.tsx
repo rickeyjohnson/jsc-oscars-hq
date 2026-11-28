@@ -1,3 +1,4 @@
+import { GroupAvatars } from "../../ui/GroupAvatars"
 import { MemberAvatar } from "../../ui/MemberAvatar"
 import { PEBBLE_CLASS } from "../../ui/logic/pebble"
 import { nomineePebbles } from "../../lib/voting"
@@ -20,7 +21,7 @@ export function WinnerPicker({ label, options, value, onChange }: { label: strin
                         onClick={() => onChange(n.id)}
                         className={`flex min-h-14 w-full items-center gap-3 rounded-card px-4 py-2 text-left ${on ? `${p.bg} ${p.text}` : "bg-surface-2 text-label"}`}
                     >
-                        <MemberAvatar memberId={n.member_ids.length === 1 ? n.member_ids[0] : undefined} name={n.display_name} size={40} ring="pebble" decorative />
+                        {n.member_ids.length > 1 ? <GroupAvatars memberIds={n.member_ids} size={40} ringClass={on ? "ring-white/50" : "ring-surface-2"} /> : <MemberAvatar memberId={n.member_ids[0]} name={n.display_name} size={40} ring="pebble" decorative />}
                         <span className="min-w-0 flex-1 truncate text-callout font-bold">{n.display_name}</span>
                         {on && <span aria-hidden className="text-headline">✓</span>}
                     </button>
