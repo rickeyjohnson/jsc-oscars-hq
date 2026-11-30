@@ -46,6 +46,18 @@ type Loose = {
 }
 const db = supabase as unknown as Loose
 
+type SubmitterClient = { from: (t: string) => { select: (c: string) => { eq: (c: string, v: string) => PromiseLike<{ data: { user_id: string }[] | null; error: Err }> } } }
+
+/** Who submitted this ballot (user ids). Members only get their own row; the committee gets everyone's. A failure reads as nobody. */
+export async function fetchSubmitterIds(ballotId: string, client: SubmitterClient = supabase as unknown as SubmitterClient): Promise<string[]> {
+    try {
+        const { data, error } = await client.from("ballot_submissions").select("user_id").eq("ballot_id", ballotId)
+        return error ? [] : (data ?? []).map((r) => r.user_id)
+    } catch {
+        return []
+    }
+}
+
 /** The saved copy is the truth when it exists; this device's copy covers a missing table or a bad connection. */
 export function dbSubmissionIO(local: SubmissionIO, client: Loose = db): SubmissionIO {
     return {

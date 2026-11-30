@@ -9,7 +9,7 @@ import { Podium } from "../../ui/Podium"
 import { Skeleton, SkeletonScreen } from "../../ui/Skeleton"
 import { noBallotNote } from "../../ui/logic/ballotsView"
 import { attentionItems } from "../../ui/logic/attention"
-import { ballotCardStatus, openBallotRows } from "../../lib/voting"
+import { ballotCardStatus, ballotDone, openBallotRows } from "../../lib/voting"
 import { DEFAULT_CEREMONY_MINUTES, buildIcs, downloadIcs, icsFileName } from "../../ui/logic/ics"
 import { WIDGETS, widgetColor, type WidgetId } from "../../ui/logic/homeWidgets"
 import { buildResultCards } from "../../lib/resultsView"
@@ -119,7 +119,7 @@ function Pending({ state, now }: Props) {
                 <>
                     <ul className="list-none divide-y divide-sep p-0">
                         {rows.slice(0, MAX).map((b) => {
-                            const all = b.category_count > 0 && b.my_vote_count >= b.category_count
+                            const all = ballotDone(b)
                             const urgent = urgency(new Date(b.closes_at), now) === "urgent"
                             return (
                                 <li key={b.id}>
@@ -128,7 +128,7 @@ function Pending({ state, now }: Props) {
                                             <span className="block truncate text-headline">{b.name}</span>
                                             <span className={`block text-footnote ${urgent ? "font-bold text-warn" : "text-label-2"}`}>{closesShort(new Date(b.closes_at), now)}</span>
                                         </span>
-                                        <span className={`shrink-0 text-subhead tabular-nums ${all ? "font-bold" : "text-label-2"}`}>{all ? "All voted" : `${b.my_vote_count}/${b.category_count} voted`}</span>
+                                        <span className={`shrink-0 text-subhead tabular-nums ${all ? "font-bold" : "text-label-2"}`}>{all ? (b.my_vote_count >= b.category_count ? "All voted" : "Submitted") : `${b.my_vote_count}/${b.category_count} voted`}</span>
                                     </Link>
                                 </li>
                             )
@@ -159,9 +159,9 @@ function CountdownWidget({ state }: Props) {
 
 function Progress({ state, now }: Props) {
     const open = (state.data?.summaries ?? []).filter((b) => b.category_count > 0 && ballotCardStatus(b, b.category_count, b.my_vote_count, now) !== "closed" && ballotCardStatus(b, b.category_count, b.my_vote_count, now) !== "upcoming")
-    const voted = open.reduce((n, b) => n + b.my_vote_count, 0)
+    const voted = open.reduce((n, b) => n + (ballotDone(b) ? b.category_count : b.my_vote_count), 0)
     const total = open.reduce((n, b) => n + b.category_count, 0)
-    const done = open.filter((b) => b.my_vote_count >= b.category_count).length
+    const done = open.filter(ballotDone).length
     return (
         <Widget id="progress" status={baseStatus(state)} retry={state.reload} to="/app/ballots">
             {total === 0 ? (

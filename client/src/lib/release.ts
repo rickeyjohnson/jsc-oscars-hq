@@ -6,6 +6,8 @@ export type ReleaseIO = {
     load(seasonId: string): Promise<ReleaseStatus>
     releaseBallots(seasonId: string, nowIso: string): Promise<void>
     markSeasonReleased(seasonId: string, nowIso: string): Promise<boolean>
+    /** Pays out play-money markets once results are out. Optional; a failure here never blocks a release (the committee can pay out from the Markets page). */
+    settleMarkets?(seasonId: string): Promise<void>
 }
 
 // Slack for the browser clock being ahead of the server's.
@@ -62,5 +64,10 @@ export async function runRelease(io: ReleaseIO, seasonId: string, now: Date, all
         const after = await io.load(seasonId)
         if (after.season.results_released_at) throw new Error("Results are already released")
         throw new Error("Release did not save. Check you are signed in as committee.")
+    }
+    try {
+        await io.settleMarkets?.(seasonId)
+    } catch (e) {
+        console.error("market payout failed", e)
     }
 }

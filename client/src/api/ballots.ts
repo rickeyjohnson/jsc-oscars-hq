@@ -5,6 +5,7 @@ import { groupSizeToSave, type BallotSummary } from "../lib/voting"
 import type { Ballot, BallotDetail, BallotFormData, BallotStatus, Category, Member, Nominee, Season } from "../types"
 import type { RoundEntry } from "../lib/rounds"
 import { dedupe } from "../lib/cache/dedup"
+import { listMySubmissions } from "./submissions"
 import { cacheSet } from "../lib/cache/store"
 import { GLOBAL } from "../lib/cache/keys"
 import { cachedReleasedDetail, storeBallotDetail } from "../lib/cache/detail"
@@ -208,12 +209,14 @@ export const fetchBallotSummaries = async (includeDrafts = false): Promise<Ballo
     const voted = new Map<string, Set<string>>()
     for (const v of votes.data ?? []) voted.set(v.ballot_id, (voted.get(v.ballot_id) ?? new Set()).add(v.category_id))
 
+    const submittedAt = uid ? await listMySubmissions(uid).catch(() => ({}) as Record<string, string>) : {}
     return list.map((b) => {
         const isRound = b.round !== "main" && Boolean(b.parent_ballot_id)
         return {
             ...b,
             category_count: isRound ? (roundCats.get(b.id)?.size ?? 0) : (catCount.get(b.id) ?? 0),
             my_vote_count: voted.get(b.id)?.size ?? 0,
+            submitted: Boolean(submittedAt[b.id]),
         }
     })
 }

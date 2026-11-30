@@ -47,7 +47,7 @@ export function ballotSubtitle(b: BallotSummary, now: Date): string {
     const categories = plural(b.category_count, "category", "categories")
     if (status === "upcoming") return `${opensAtLabel(new Date(b.opens_at))} · ${categories}`
     if (status === "closed") return `Voting closed · ${categories}`
-    if (status === "voted") return `All voted · ${closesInLabel(new Date(b.closes_at), now)}`
+    if (status === "voted") return `${b.my_vote_count < b.category_count ? "Submitted" : "All voted"} · ${closesInLabel(new Date(b.closes_at), now)}`
     return `${b.my_vote_count} of ${b.category_count} voted · ${closesInLabel(new Date(b.closes_at), now)}`
 }
 

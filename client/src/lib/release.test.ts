@@ -46,11 +46,12 @@ describe("releaseChecks", () => {
   })
 })
 
-type Opts = { marked?: boolean; ballotsFail?: boolean }
+type Opts = { marked?: boolean; ballotsFail?: boolean; settleFail?: boolean }
 const fakeIO = (status: ReleaseStatus, calls: string[], opts: Opts = {}): ReleaseIO => ({
   async load() { calls.push("load"); return status },
   async releaseBallots() { calls.push("releaseBallots"); if (opts.ballotsFail) throw new Error("ballots failed") },
   async markSeasonReleased() { calls.push("markSeasonReleased"); return opts.marked ?? true },
+  async settleMarkets() { calls.push("settleMarkets"); if (opts.settleFail) throw new Error("settle failed") },
 })
 const readyStatus: ReleaseStatus = { season, ballots: [M, D], mainCategoryIds: ["c1", "c2"], results: { c1: res("c1", "A"), c2: res("c2", "B") } }
 const notReady: ReleaseStatus = { season, ballots: [M, D, T], mainCategoryIds: ["c1", "c2"], results: { c1: res("c1", "A"), c2: res("c2", null) } }
@@ -59,7 +60,7 @@ describe("runRelease", () => {
   it("releases ballots first and the season last", async () => {
     const calls: string[] = []
     await runRelease(fakeIO(readyStatus, calls), "S", now)
-    expect(calls).toEqual(["load", "releaseBallots", "markSeasonReleased"])
+    expect(calls).toEqual(["load", "releaseBallots", "markSeasonReleased", "settleMarkets"])
   })
   it("writes nothing when a check fails", async () => {
     const calls: string[] = []
@@ -79,6 +80,16 @@ describe("runRelease", () => {
     const calls: string[] = []
     const io = { ...fakeIO(readyStatus, calls, { marked: false }), async load() { calls.push("load"); return calls.length > 3 ? { ...readyStatus, season: { ...season, results_released_at: "2026-12-04T19:00:01Z" } } : readyStatus } }
     await expect(runRelease(io, "S", now)).rejects.toThrow("Results are already released")
+  })
+  it("a market payout failure does not undo or block the release", async () => {
+    const calls: string[] = []
+    await expect(runRelease(fakeIO(readyStatus, calls, { settleFail: true }), "S", now)).resolves.toBeUndefined()
+    expect(calls).toContain("markSeasonReleased")
+  })
+  it("does not pay out markets when the season did not save", async () => {
+    const calls: string[] = []
+    await expect(runRelease(fakeIO(readyStatus, calls, { marked: false }), "S", now)).rejects.toThrow()
+    expect(calls).not.toContain("settleMarkets")
   })
   it("does not mark the season when releasing ballots fails", async () => {
     const calls: string[] = []

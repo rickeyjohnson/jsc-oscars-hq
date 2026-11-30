@@ -2,6 +2,7 @@ import { supabase } from "../supabaseClient"
 import { runRelease, type ReleaseIO, type ReleaseStatus } from "../lib/release"
 import type { Ballot, Category, Place, ResultRow, Season } from "../types"
 import { fetchBallotDetail } from "./ballots"
+import { settleMarkets as settleMarketsRpc } from "./markets"
 import { readThrough } from "../lib/cache/swr"
 import { cacheGet } from "../lib/cache/store"
 import { GLOBAL, userScope } from "../lib/cache/keys"
@@ -111,6 +112,9 @@ const realReleaseIO: ReleaseIO = {
             .select("id")
         if (error) throw error
         return (data ?? []).length === 1
+    },
+    async settleMarkets(seasonId) {
+        await settleMarketsRpc(seasonId)
     },
 }
 

@@ -27,6 +27,7 @@ import WrappedPage from "./pages/stats/WrappedPage"
 import TrophyShelf from "./pages/labs/TrophyShelf"
 import ManageBallotsPage from "./pages/committee/ManageBallotsPage"
 import VoteStickers from "./pages/labs/VoteStickers"
+import MarketsPage from "./pages/MarketsPage"
 import ClaimAwardPage from "./pages/ClaimAwardPage"
 import AwardClaimsPage from "./pages/committee/AwardClaimsPage"
 import BallotAdminPage from "./pages/committee/BallotAdminPage"
@@ -43,6 +44,7 @@ import { ConfirmProvider } from "./ui/ConfirmProvider"
 
 // Dev-only: the constant folds to null in production builds, so the gallery is tree-shaken out.
 const DesignGallery = import.meta.env.DEV ? lazy(() => import("./dev/DesignGallery")) : null
+const MarketsMock = import.meta.env.DEV ? lazy(() => import("./dev/MarketsMock")) : null
 
 // Rendered after <Routes> so its effect runs last and wins over any tab-level title.
 const RouteTitle = () => {
@@ -64,6 +66,16 @@ const App = () => {
                         element={
                             <Suspense fallback={null}>
                                 <DesignGallery />
+                            </Suspense>
+                        }
+                    />
+                )}
+                {MarketsMock && (
+                    <Route
+                        path="/dev/markets"
+                        element={
+                            <Suspense fallback={null}>
+                                <MarketsMock />
                             </Suspense>
                         }
                     />
@@ -114,6 +126,7 @@ const App = () => {
                     <Route path="profile/settings/patch-notes" element={<PatchNotesPage />} />
                     <Route path="profile/wrapped" element={<WrappedPage />} />
                     <Route path="profile/labs/stickers" element={<VoteStickers />} />
+                    <Route path="profile/labs/markets" element={<MarketsPage />} />
                     <Route path="profile/labs/trophies" element={<TrophyShelf />} />
                     <Route
                         element={

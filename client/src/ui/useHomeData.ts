@@ -3,13 +3,14 @@ import { fetchBallotSummaries, fetchCurrentSeason } from "../api/ballots"
 import { fetchMembers } from "../api/members"
 import { fetchReleaseStatus, fetchSeasonResults } from "../api/results"
 import { fetchAllVotes } from "../api/votes"
+import { fetchSubmitterIds } from "../api/submissions"
 import { useReleaseWatch } from "./useReleaseWatch"
 import { fromHomeSnapshot, HOME_SNAPSHOT_KEY, HOME_SNAPSHOT_MAX_MS, loadHomeData, toHomeSnapshot, type HomeData, type HomeIO, type HomeSnapshot } from "./logic/homeData"
 import { cacheGet, cacheSet } from "../lib/cache/store"
 import { userScope } from "../lib/cache/keys"
 import { sameJson } from "../lib/cache/swr"
 
-const realIO: HomeIO = { fetchCurrentSeason, fetchBallotSummaries, fetchSeasonResults, fetchReleaseStatus, fetchAllVotes, fetchMembers }
+const realIO: HomeIO = { fetchCurrentSeason, fetchBallotSummaries, fetchSeasonResults, fetchReleaseStatus, fetchAllVotes, fetchMembers, fetchSubmitterIds }
 
 const STALE_MS = 60_000
 

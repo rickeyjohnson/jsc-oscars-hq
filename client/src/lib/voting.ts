@@ -37,22 +37,26 @@ export const findMatchingNominee = (nominees: Nominee[], typed: string): Nominee
 }
 
 export type BallotCardStatus = "upcoming" | "open" | "voted" | "closed"
-export type BallotSummary = Ballot & { category_count: number; my_vote_count: number }
+/** `submitted`: the caller submitted this ballot. Submitting finishes it, even with categories skipped. */
+export type BallotSummary = Ballot & { category_count: number; my_vote_count: number; submitted?: boolean }
 
-export const ballotCardStatus = (b: Ballot, categoryCount: number, myVoteCount: number, now: Date): BallotCardStatus => {
+/** Done for this member: they submitted, or voted in every category. */
+export const ballotDone = (b: BallotSummary): boolean => Boolean(b.submitted) || (b.category_count > 0 && b.my_vote_count >= b.category_count)
+
+export const ballotCardStatus = (b: Ballot & { submitted?: boolean }, categoryCount: number, myVoteCount: number, now: Date): BallotCardStatus => {
     if (b.status === "closed" || b.status === "released" || new Date(b.closes_at).getTime() <= now.getTime()) return "closed"
     if (new Date(b.opens_at).getTime() > now.getTime()) return "upcoming"
-    if (categoryCount > 0 && myVoteCount >= categoryCount) return "voted"
+    if (b.submitted || (categoryCount > 0 && myVoteCount >= categoryCount)) return "voted"
     return "open"
 }
 
 export const pendingBallots = (ballots: BallotSummary[], now: Date): BallotSummary[] =>
-    ballots.filter((b) => b.category_count > b.my_vote_count && ballotCardStatus(b, b.category_count, b.my_vote_count, now) === "open")
+    ballots.filter((b) => !b.submitted && b.category_count > b.my_vote_count && ballotCardStatus(b, b.category_count, b.my_vote_count, now) === "open")
 
-export type MemberCompletion = { name: string; voted: number; total: number; claimed: boolean }
+export type MemberCompletion = { name: string; voted: number; total: number; claimed: boolean; /** Submitted the ballot (finished, whatever they voted). */ submitted?: boolean }
 
 // Per-member progress, least-voted first. Votes by voters who are not members are ignored.
-export const completionByMember = (members: Member[], votes: { voter_id: string; category_id: string }[], categoryCount: number): MemberCompletion[] => {
+export const completionByMember = (members: Member[], votes: { voter_id: string; category_id: string }[], categoryCount: number, submitters: ReadonlySet<string> = new Set()): MemberCompletion[] => {
     const byVoter = new Map<string, Set<string>>()
     for (const v of votes) byVoter.set(v.voter_id, (byVoter.get(v.voter_id) ?? new Set()).add(v.category_id))
     return members
@@ -61,6 +65,7 @@ export const completionByMember = (members: Member[], votes: { voter_id: string;
             voted: m.user_id ? Math.min(byVoter.get(m.user_id)?.size ?? 0, categoryCount) : 0,
             total: categoryCount,
             claimed: Boolean(m.user_id),
+            ...(m.user_id && submitters.has(m.user_id) ? { submitted: true } : {}),
         }))
         .sort((a, b) => a.voted - b.voted || a.name.localeCompare(b.name))
 }
@@ -166,7 +171,7 @@ export const firstUnvotedIndex = (categoryIds: string[], myVotes: Record<string,
 
 /** Home "Your ballots": every running ballot (drafts and not-yet-open ones excluded), not fully voted first, then soonest closing. */
 export const openBallotRows = (summaries: BallotSummary[], now: Date): BallotSummary[] => {
-    const full = (b: BallotSummary) => b.category_count > 0 && b.my_vote_count >= b.category_count
+    const full = ballotDone
     return summaries
         .filter((b) => b.status !== "draft" && (() => { const s = ballotCardStatus(b, b.category_count, b.my_vote_count, now); return s === "open" || s === "voted" })())
         .sort((a, b) => Number(full(a)) - Number(full(b)) || new Date(a.closes_at).getTime() - new Date(b.closes_at).getTime())

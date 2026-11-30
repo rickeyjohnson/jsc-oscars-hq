@@ -3,6 +3,18 @@ export type PatchNote = { version: string; date: string; title: string; changes:
 /** Newest first. Add an entry here whenever something ships; the newest one is the app's version. */
 export const PATCH_NOTES: readonly PatchNote[] = [
     {
+        version: "1.7.0",
+        date: "Dec 1, 2026",
+        title: "Markets",
+        changes: [
+            "Markets (in You, under Labs): predict who wins a category with play credits. Everyone starts with 100. No real money.",
+            "Pick a category from the open ballot and 3 of its nominees. Starting chances come from past win rates, then trading moves them, with a price chart per category.",
+            "Buy any amount of credits' worth of a nominee, even part of a share, and sell back any time before the ceremony. Add a missing nominee from the category too.",
+            "Over/unders: bet over or under on a nominee's vote share or votes, how many people vote in a category, or how many awards someone wins. Anyone can make a line.",
+            "Trading unlocks after you submit your ballot and closes before the ceremony. Winnings are paid when the committee reveals results, and the leaderboard ranks everyone.",
+        ],
+    },
+    {
         version: "1.6.0",
         date: "Nov 30, 2026",
         title: "Stickers and trophies",

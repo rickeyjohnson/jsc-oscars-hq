@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Award, Calendar, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
+import { Award, Calendar, LineChart, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
 import { supabase } from "../supabaseClient"
 import { useUserData } from "../context/UserContenxt"
 import { displayName } from "../lib/displayName"
@@ -63,6 +63,7 @@ const ProfilePage = () => {
                     </GroupedSection>
                     <GroupedSection header="Labs">
                         <ListRow title="Joke generator" leading={icon(Laugh)} chevron onClick={() => setJokeOpen(true)} />
+                        <ListRow title="Markets" subtitle="Predict the winners with play credits" leading={icon(LineChart)} chevron to="/app/profile/labs/markets" />
                         <ListRow title="Balls" subtitle="Toss everyone around" leading={icon(CircleDot)} chevron to="/app/profile/labs/balls" />
                         <ListRow title="Higher or lower" subtitle="Who has more? Keep your streak" leading={icon(ArrowUpDown)} chevron to="/app/profile/labs/higher-lower" />
                         <ListRow title="Slot machine" subtitle="Match three faces" leading={icon(Dices)} chevron to="/app/profile/labs/slots" />
