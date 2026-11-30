@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { Plus, Trophy } from "lucide-react"
+import { Copy, Plus, Trophy } from "lucide-react"
 import { useUserData } from "../../context/UserContenxt"
 import { addAward, fetchAwards, removeAward, renameAward, type TrophyAward } from "../../api/trophies"
 import { failureMessage } from "../../lib/failure"
-import { buildShelf, chunk, PER_SHELF, type Trophy as TrophyItem } from "../../lib/labs/shelf"
+import { buildShelf, chunk, PER_SHELF, shelfText, type Trophy as TrophyItem } from "../../lib/labs/shelf"
 import type { StatsModel } from "../../lib/statsLab"
 import { Button } from "../../ui/Button"
 import { EmptyState } from "../../ui/EmptyState"
@@ -22,7 +22,7 @@ const EDGE = 8
 const TOP_SAFE = 72 // keep clear of the page header when the bubble sits above the trophy
 
 /** A small bubble over (or, near the top of the screen, under) its trophy. It slides sideways to stay on screen; the arrow still points at the trophy. */
-function Bubble({ children }: { children: ReactNode }) {
+export function Bubble({ children }: { children: ReactNode }) {
     const ref = useRef<HTMLDivElement | null>(null)
     const [pos, setPos] = useState<{ shift: number; below: boolean }>({ shift: 0, below: false })
     useLayoutEffect(() => {
@@ -53,8 +53,38 @@ function Bubble({ children }: { children: ReactNode }) {
 
 type Editing = { mode: "add"; semester: string } | { mode: "name"; semester: string } | { mode: "rename"; semester: string; id: string; award: string }
 
+/** The shelves themselves: rows of five trophies on a shelf line. Tap one for its bubble. */
+export function ShelfBoard({ shelves, active, onToggle, renderBubble }: { shelves: TrophyItem[][]; active: string | null; onToggle: (key: string) => void; renderBubble: (t: TrophyItem) => ReactNode }) {
+    return (
+        <div className="space-y-6 rounded-card bg-surface p-4 pt-6">
+            {shelves.map((row, r) => (
+                <div key={r} className="border-b-8 border-pebble-tangerine/70 pb-0.5">
+                    <ul className="grid list-none grid-cols-5 items-end gap-1 p-0">
+                        {row.map((t) => (
+                            <li key={t.key} className="relative flex justify-center">
+                                <button
+                                    type="button"
+                                    aria-label={`${t.award ?? "Trophy"}, ${t.semester}`}
+                                    aria-expanded={active === t.key}
+                                    onClick={() => onToggle(t.key)}
+                                    className="grid min-h-11 min-w-11 cursor-pointer place-items-end rounded-control pb-0.5 focus-visible:outline-2 focus-visible:outline-accent"
+                                >
+                                    <Trophy aria-hidden className={`size-10 ${t.award ? (t.verified === false ? "text-pebble-lemon/50" : "text-pebble-lemon") : "text-pebble-lemon/70"}`} strokeWidth={t.verified === false ? 1.5 : 2} strokeDasharray={t.verified === false ? "3 2" : undefined} />
+                                </button>
+                                {active === t.key && renderBubble(t)}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))}
+        </div>
+    )
+}
+
 function Shelf({ model, memberId }: { model: StatsModel; memberId: string }) {
     const toast = useToast()
+    const { member: me } = useUserData()
+    const firstName = me?.name?.trim().split(/\s+/)[0]
     const [awards, setAwards] = useState<TrophyAward[]>([])
     const [active, setActive] = useState<string | null>(null)
     const [editing, setEditing] = useState<Editing | null>(null)
@@ -113,10 +143,25 @@ function Shelf({ model, memberId }: { model: StatsModel; memberId: string }) {
         }
     }
 
+    const copyAwards = async () => {
+        const text = shelfText(trophies, firstName)
+        if (!text) {
+            toast.show("Name a trophy first, then copy")
+            return
+        }
+        try {
+            await navigator.clipboard.writeText(text)
+            toast.show("Copied. Paste it in a message")
+        } catch {
+            toast.show("Couldn't copy. Try again")
+        }
+    }
+
     const bubble = (t: TrophyItem) => (
         <Bubble>
             <p className="text-footnote font-bold leading-tight">{t.award ?? "Unnamed award"}</p>
             <p className="text-caption-2 opacity-80">{t.semester}</p>
+            {t.verified === false && <p className="text-caption-2 font-bold">Waiting for the committee</p>}
             <div className="mt-1.5 flex justify-center gap-3 text-caption-2 font-bold underline">
                 {t.awardId ? (
                     <>
@@ -142,32 +187,16 @@ function Shelf({ model, memberId }: { model: StatsModel; memberId: string }) {
             {shelves.length === 0 ? (
                 <EmptyState icon={Trophy} title="No trophies yet" body="Your wins show up here. You can also add an award yourself." />
             ) : (
-                <div className="space-y-6 rounded-card bg-surface p-4 pt-6">
-                    {shelves.map((row, r) => (
-                        <div key={r} className="border-b-8 border-pebble-tangerine/70 pb-0.5">
-                            <ul className="grid list-none grid-cols-5 items-end gap-1 p-0">
-                                {row.map((t) => (
-                                    <li key={t.key} className="relative flex justify-center">
-                                        <button
-                                            type="button"
-                                            aria-label={`${t.award ?? "Trophy"}, ${t.semester}`}
-                                            aria-expanded={active === t.key}
-                                            onClick={() => setActive(active === t.key ? null : t.key)}
-                                            className="grid min-h-11 min-w-11 cursor-pointer place-items-end rounded-control pb-0.5 focus-visible:outline-2 focus-visible:outline-accent"
-                                        >
-                                            <Trophy aria-hidden className={`size-10 ${t.award ? "text-pebble-lemon" : "text-pebble-lemon/70"}`} strokeWidth={2} />
-                                        </button>
-                                        {active === t.key && bubble(t)}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </div>
+                <ShelfBoard shelves={shelves} active={active} onToggle={(k) => setActive(active === k ? null : k)} renderBubble={bubble} />
             )}
-            <Button variant="secondary" size="md" icon={<Plus aria-hidden className="size-4" />} onClick={() => open({ mode: "add", semester: semesters[0] ?? "" })}>
-                Add an award
-            </Button>
+            <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="md" icon={<Plus aria-hidden className="size-4" />} onClick={() => open({ mode: "add", semester: semesters[0] ?? "" })}>
+                    Add an award
+                </Button>
+                <Button variant="secondary" size="md" icon={<Copy aria-hidden className="size-4" />} onClick={() => void copyAwards()}>
+                    Copy my awards
+                </Button>
+            </div>
 
             <Sheet
                 open={editing !== null}

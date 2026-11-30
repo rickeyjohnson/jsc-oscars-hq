@@ -5,6 +5,7 @@ import { vibrate } from "../ui/haptics"
 import { fetchBallotDetail } from "../api/ballots"
 import { fetchMyVotes } from "../api/votes"
 import { submissionIO } from "../api/submissions"
+import { invalidateVoteStickers } from "../ui/useVoteSticker"
 import { useUserData } from "../context/UserContenxt"
 import { dashStates, votedCount, type DashState } from "../lib/voting"
 import { Button } from "../ui/Button"
@@ -68,6 +69,7 @@ const SubmitBallotPage = () => {
             .submit(ballotId)
             .then((at) => {
                 vibrate("submit")
+                invalidateVoteStickers()
                 setArmed(false)
                 setSubmittedAt(at)
             })

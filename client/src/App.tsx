@@ -26,6 +26,9 @@ import PatchNotesPage from "./pages/PatchNotesPage"
 import WrappedPage from "./pages/stats/WrappedPage"
 import TrophyShelf from "./pages/labs/TrophyShelf"
 import ManageBallotsPage from "./pages/committee/ManageBallotsPage"
+import VoteStickers from "./pages/labs/VoteStickers"
+import ClaimAwardPage from "./pages/ClaimAwardPage"
+import AwardClaimsPage from "./pages/committee/AwardClaimsPage"
 import BallotAdminPage from "./pages/committee/BallotAdminPage"
 import BallotPreviewPage from "./pages/committee/BallotPreviewPage"
 import SubmitBallotPage from "./pages/SubmitBallotPage"
@@ -102,6 +105,7 @@ const App = () => {
                     <Route path="stats" element={<Navigate to="/app/results?view=leaderboard" replace />} />
                     <Route path="profile" element={<ProfilePage />} />
                     <Route path="profile/settings" element={<SettingsPage />} />
+                    <Route path="profile/settings/claim-award" element={<ClaimAwardPage />} />
                     <Route path="profile/settings/myoc" element={<MyocPage />} />
                     <Route path="profile/settings/feedback" element={<FeedbackPage />} />
                     <Route path="profile/labs/balls" element={<BallsLab />} />
@@ -109,6 +113,7 @@ const App = () => {
                     <Route path="profile/labs/higher-lower" element={<HigherLowerLab />} />
                     <Route path="profile/settings/patch-notes" element={<PatchNotesPage />} />
                     <Route path="profile/wrapped" element={<WrappedPage />} />
+                    <Route path="profile/labs/stickers" element={<VoteStickers />} />
                     <Route path="profile/labs/trophies" element={<TrophyShelf />} />
                     <Route
                         element={
@@ -121,6 +126,7 @@ const App = () => {
                         <Route path="profile/ballots" element={<ManageBallotsPage />} />
                         <Route path="profile/ballots/:ballotId" element={<BallotAdminPage />} />
                         <Route path="profile/ballots/:ballotId/preview" element={<BallotPreviewPage />} />
+                        <Route path="profile/award-claims" element={<AwardClaimsPage />} />
                         <Route path="profile/members" element={<MemberNamesPage />} />
                         <Route path="profile/release" element={<ReleasePage />} />
                     </Route>

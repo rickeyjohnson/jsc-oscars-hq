@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Calendar, CircleDot, KeyRound, Laugh, LogOut, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
+import { Award, Calendar, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
 import { supabase } from "../supabaseClient"
 import { useUserData } from "../context/UserContenxt"
 import { displayName } from "../lib/displayName"
@@ -48,6 +48,7 @@ const ProfilePage = () => {
                         <GroupedSection header="Committee">
                             <ListRow title="New ballot" leading={icon(Plus)} chevron to="/app/profile/ballots/create" />
                             <ListRow title="Manage ballots" leading={icon(SquareCheckBig)} chevron to="/app/profile/ballots" />
+                            <ListRow title="Award claims" subtitle="Approve awards members claim" leading={icon(Award)} chevron to="/app/profile/award-claims" />
                             <ListRow title="Members" leading={icon(Users)} chevron to="/app/profile/members" />
                             <ListRow title="The envelope" leading={icon(KeyRound)} chevron to="/app/profile/release" />
                             <ListRow title="Season and ceremony date" leading={icon(Calendar)} chevron onClick={() => setManageOpen(true)} />
@@ -58,6 +59,7 @@ const ProfilePage = () => {
                     <GroupedSection header="Your seasons">
                         <ListRow title="Wrapped" subtitle="Your recap of any past season" leading={icon(Sparkles)} chevron to="/app/profile/wrapped" />
                         <ListRow title="Trophy shelf" subtitle="Your wins on display. Only you see it." leading={icon(Trophy)} chevron to="/app/profile/labs/trophies" />
+                        <ListRow title="Voting stickers" subtitle="One for every ballot you submit" leading={icon(Stamp)} chevron to="/app/profile/labs/stickers" />
                     </GroupedSection>
                     <GroupedSection header="Labs">
                         <ListRow title="Joke generator" leading={icon(Laugh)} chevron onClick={() => setJokeOpen(true)} />

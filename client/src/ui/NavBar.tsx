@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { ChevronLeft } from "lucide-react"
-import OscarLogo from "../components/OscarLogo"
+import { StickerLogo } from "./StickerLogo"
 import type { PebbleName } from "./tokens"
 import { PEBBLE_CLASS } from "./logic/pebble"
 
@@ -40,7 +40,7 @@ export function NavBar({
                     {brandHeader ? (
                         // pb-2 offsets the logo's negative bottom margin so it centers on the icon with equal space above and below.
                         <div className="py-2 pb-4 lg:hidden">
-                            <OscarLogo size="xxsmall" decorative />
+                            <StickerLogo size="xxsmall" />
                         </div>
                     ) : <span className="truncate text-headline">{title}</span>}
                 </div>

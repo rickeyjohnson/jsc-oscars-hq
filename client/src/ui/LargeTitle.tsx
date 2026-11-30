@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import OscarLogo from "../components/OscarLogo"
+import { StickerLogo } from "./StickerLogo"
 import type { LogoTone } from "../components/OscarLogo"
 
 export function LargeTitle({ title, subtitle, brandHeader, tone }: { title: string; subtitle?: ReactNode; brandHeader?: boolean; tone?: LogoTone }) {
@@ -9,7 +9,7 @@ export function LargeTitle({ title, subtitle, brandHeader, tone }: { title: stri
                 <>
                     <h1 className="sr-only">{title}</h1>
                     <div className="lg:hidden">
-                        <OscarLogo size="small" decorative tone={tone} />
+                        <StickerLogo size="small" tone={tone} />
                     </div>
                 </>
             ) : (

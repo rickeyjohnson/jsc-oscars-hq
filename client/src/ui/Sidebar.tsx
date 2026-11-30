@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom"
 import { FilePlus, KeyRound, ListChecks, Users } from "lucide-react"
-import OscarLogo from "../components/OscarLogo"
+import { StickerLogo } from "./StickerLogo"
 import { Avatar } from "./Avatar"
 import { COPY } from "./copy"
 import { TABS, type TabId } from "./logic/tabs"
@@ -31,7 +31,7 @@ export function Sidebar({
     return (
         <aside className="fixed inset-y-0 left-0 z-30 flex w-[260px] flex-col bg-surface pt-safe pb-safe">
             <div className="px-5 pb-4 pt-6">
-                <OscarLogo size="xsmall" decorative />
+                <StickerLogo size="xsmall" />
             </div>
             <nav aria-label="Main" className="flex-1 space-y-1 overflow-y-auto px-3">
                 {TABS.map(({ id, label, to, icon: Icon }) => {

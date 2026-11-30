@@ -7,6 +7,7 @@ import PrimitivesB from "./PrimitivesB"
 import Shell from "./Shell"
 import Sheets from "./Sheets"
 import Reveal from "./Reveal"
+import WinsStickers from "./WinsStickers"
 
 export type GallerySection = { id: string; title: string; Component: ComponentType }
 
@@ -28,5 +29,6 @@ export const SECTIONS: GallerySection[] = [
     { id: "navigation", title: "Navigation", Component: Shell },
     { id: "sheets-and-dialogs", title: "Sheets and dialogs", Component: Sheets },
     { id: "reveal", title: "Reveal", Component: Reveal },
+    { id: "wins-stickers", title: "Wins and stickers (mock)", Component: WinsStickers },
     ...UPCOMING.map((t) => ({ id: t.toLowerCase().replace(/[^a-z]+/g, "-"), title: t, Component: placeholder(t) })),
 ]

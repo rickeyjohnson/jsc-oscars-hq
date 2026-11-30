@@ -3,6 +3,18 @@ export type PatchNote = { version: string; date: string; title: string; changes:
 /** Newest first. Add an entry here whenever something ships; the newest one is the app's version. */
 export const PATCH_NOTES: readonly PatchNote[] = [
     {
+        version: "1.6.0",
+        date: "Nov 30, 2026",
+        title: "Stickers and trophies",
+        changes: [
+            "Voting stickers: submit a ballot and you get a sticker, kept on a new Voting stickers page in You with the date and time you voted.",
+            "The newest sticker sits on the top logo until the next ballot opens or the season ends.",
+            "Your trophy shelf now has every award from past Oscars slides, and Copy my awards puts your list in a message-ready format.",
+            "Claim an award (in Settings): add an award you won from the slides, including ones with no known winner, or type your own. The committee approves it, and it shows as pending until then.",
+            "Voting stickers now include every past ballot, and a sticker also sits on the Home logo.",
+        ],
+    },
+    {
         version: "1.5.0",
         date: "Nov 28, 2026",
         title: "Credit, groups and release polish",
