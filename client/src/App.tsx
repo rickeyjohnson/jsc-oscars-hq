@@ -28,6 +28,7 @@ import TrophyShelf from "./pages/labs/TrophyShelf"
 import ManageBallotsPage from "./pages/committee/ManageBallotsPage"
 import VoteStickers from "./pages/labs/VoteStickers"
 import MarketsPage from "./pages/MarketsPage"
+import ShapeSorter from "./pages/assembly/ShapeSorter"
 import ClaimAwardPage from "./pages/ClaimAwardPage"
 import AwardClaimsPage from "./pages/committee/AwardClaimsPage"
 import BallotAdminPage from "./pages/committee/BallotAdminPage"
@@ -45,6 +46,7 @@ import { ConfirmProvider } from "./ui/ConfirmProvider"
 // Dev-only: the constant folds to null in production builds, so the gallery is tree-shaken out.
 const DesignGallery = import.meta.env.DEV ? lazy(() => import("./dev/DesignGallery")) : null
 const MarketsMock = import.meta.env.DEV ? lazy(() => import("./dev/MarketsMock")) : null
+const ShapesMock = import.meta.env.DEV ? lazy(() => import("./dev/ShapesMock")) : null
 
 // Rendered after <Routes> so its effect runs last and wins over any tab-level title.
 const RouteTitle = () => {
@@ -66,6 +68,16 @@ const App = () => {
                         element={
                             <Suspense fallback={null}>
                                 <DesignGallery />
+                            </Suspense>
+                        }
+                    />
+                )}
+                {ShapesMock && (
+                    <Route
+                        path="/dev/shapes"
+                        element={
+                            <Suspense fallback={null}>
+                                <ShapesMock />
                             </Suspense>
                         }
                     />
@@ -127,6 +139,7 @@ const App = () => {
                     <Route path="profile/wrapped" element={<WrappedPage />} />
                     <Route path="profile/labs/stickers" element={<VoteStickers />} />
                     <Route path="profile/labs/markets" element={<MarketsPage />} />
+                    <Route path="profile/assembly/shapes" element={<ShapeSorter />} />
                     <Route path="profile/labs/trophies" element={<TrophyShelf />} />
                     <Route
                         element={

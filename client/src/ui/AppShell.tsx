@@ -13,6 +13,7 @@ import { pendingBallots } from "../lib/voting"
 import { supabase } from "../supabaseClient"
 import { ChatButton } from "../components/chat/ChatButton"
 import { clearAll } from "../lib/cache/clear"
+import { isAssembly } from "../lib/assembly"
 
 const DESKTOP = "(min-width: 1024px)"
 
@@ -135,6 +136,7 @@ export function AppShell() {
                             active={active}
                             badge={badge}
                             committee={!!profile?.is_committee}
+                            assembly={isAssembly(member?.name)}
                             user={{ id: member?.id ?? profile?.user_id ?? "me", name, imageUrl: profile?.image_url }}
                             onLogout={() => { clearAll(); void supabase.auth.signOut() }}
                         />

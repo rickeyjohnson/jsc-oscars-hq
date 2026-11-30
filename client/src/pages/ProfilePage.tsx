@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Award, Calendar, LineChart, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
+import { Award, Calendar, LineChart, Shapes, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
 import { supabase } from "../supabaseClient"
+import { isAssembly } from "../lib/assembly"
 import { useUserData } from "../context/UserContenxt"
 import { displayName } from "../lib/displayName"
 import { SeasonSheet } from "../components/committee/SeasonSheet"
@@ -44,6 +45,11 @@ const ProfilePage = () => {
                     <GroupedSection header="Account">
                         <ListRow title="Settings" leading={icon(Settings)} chevron to="/app/profile/settings" />
                     </GroupedSection>
+                    {isAssembly(member?.name) && (
+                        <GroupedSection header="The Assembly">
+                            <ListRow title="Shape sorter" subtitle="Fit the blocks into the holes" leading={icon(Shapes)} chevron to="/app/profile/assembly/shapes" />
+                        </GroupedSection>
+                    )}
                     {isCommittee && (
                         <GroupedSection header="Committee">
                             <ListRow title="New ballot" leading={icon(Plus)} chevron to="/app/profile/ballots/create" />

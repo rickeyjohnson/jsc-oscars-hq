@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom"
-import { FilePlus, KeyRound, ListChecks, Users } from "lucide-react"
+import { FilePlus, KeyRound, ListChecks, Shapes, Users } from "lucide-react"
 import { StickerLogo } from "./StickerLogo"
 import { Avatar } from "./Avatar"
 import { COPY } from "./copy"
@@ -12,18 +12,23 @@ const COMMITTEE = [
     { label: "The envelope", to: "/app/profile/release", icon: KeyRound },
 ]
 
+const ASSEMBLY = [{ label: "Shape sorter", to: "/app/profile/assembly/shapes", icon: Shapes }]
+
 const ITEM = "flex min-h-11 items-center gap-3 rounded-control px-3 text-callout transition-colors motion-reduce:transition-none hover:bg-fill"
 
 export function Sidebar({
     active,
     badge,
     committee,
+    assembly = false,
     user,
     onLogout,
 }: {
     active: TabId | null
     badge?: number
     committee: boolean
+    /** Dakarai and Anthony get their own group, like the committee. */
+    assembly?: boolean
     user: { id: string; name: string; imageUrl?: string | null }
     onLogout: () => void
 }) {
@@ -53,6 +58,17 @@ export function Sidebar({
                     <div role="group" aria-label="Committee" className="pt-4">
                         <p className="px-3 pb-1 text-footnote font-bold text-label-2">Committee</p>
                         {COMMITTEE.map(({ label, to, icon: Icon }) => (
+                            <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className={`${ITEM} ${pathname === to ? "bg-fill font-bold text-label" : "text-label-2"}`}>
+                                <Icon aria-hidden className="size-5" />
+                                <span>{label}</span>
+                            </Link>
+                        ))}
+                    </div>
+                )}
+                {assembly && (
+                    <div role="group" aria-label="The Assembly" className="pt-4">
+                        <p className="px-3 pb-1 text-footnote font-bold text-label-2">The Assembly</p>
+                        {ASSEMBLY.map(({ label, to, icon: Icon }) => (
                             <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className={`${ITEM} ${pathname === to ? "bg-fill font-bold text-label" : "text-label-2"}`}>
                                 <Icon aria-hidden className="size-5" />
                                 <span>{label}</span>

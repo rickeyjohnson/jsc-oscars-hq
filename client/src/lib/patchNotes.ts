@@ -3,6 +3,12 @@ export type PatchNote = { version: string; date: string; title: string; changes:
 /** Newest first. Add an entry here whenever something ships; the newest one is the app's version. */
 export const PATCH_NOTES: readonly PatchNote[] = [
     {
+        version: "1.8.0",
+        date: "Dec 1, 2026",
+        title: "The Assembly",
+        changes: ["The Assembly (Dakarai and Anthony) gets its own corner next to the committee, with a shape sorter lab: drag each block into the hole with its shape."],
+    },
+    {
         version: "1.7.0",
         date: "Dec 1, 2026",
         title: "Markets",
