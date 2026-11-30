@@ -12,7 +12,7 @@ const COMMITTEE = [
     { label: "The envelope", to: "/app/profile/release", icon: KeyRound },
 ]
 
-const ASSEMBLY = [{ label: "Shape sorter", to: "/app/profile/assembly/shapes", icon: Shapes }]
+const ASSEMBLY = [{ label: "Shape sorter", to: "/app/profile/labs/shapes", icon: Shapes }]
 
 const ITEM = "flex min-h-11 items-center gap-3 rounded-control px-3 text-callout transition-colors motion-reduce:transition-none hover:bg-fill"
 

@@ -47,7 +47,7 @@ const ProfilePage = () => {
                     </GroupedSection>
                     {isAssembly(member?.name) && (
                         <GroupedSection header="The Assembly">
-                            <ListRow title="Shape sorter" subtitle="Fit the blocks into the holes" leading={icon(Shapes)} chevron to="/app/profile/assembly/shapes" />
+                            <ListRow title="Shape sorter" subtitle="Fit the blocks into the holes" leading={icon(Shapes)} chevron to="/app/profile/labs/shapes" />
                         </GroupedSection>
                     )}
                     {isCommittee && (
@@ -70,6 +70,7 @@ const ProfilePage = () => {
                     <GroupedSection header="Labs">
                         <ListRow title="Joke generator" leading={icon(Laugh)} chevron onClick={() => setJokeOpen(true)} />
                         <ListRow title="Markets" subtitle="Predict the winners with play credits" leading={icon(LineChart)} chevron to="/app/profile/labs/markets" />
+                        {!isAssembly(member?.name) && <ListRow title="Shape sorter" subtitle="Fit the blocks into the holes" leading={icon(Shapes)} chevron to="/app/profile/labs/shapes" />}
                         <ListRow title="Balls" subtitle="Toss everyone around" leading={icon(CircleDot)} chevron to="/app/profile/labs/balls" />
                         <ListRow title="Higher or lower" subtitle="Who has more? Keep your streak" leading={icon(ArrowUpDown)} chevron to="/app/profile/labs/higher-lower" />
                         <ListRow title="Slot machine" subtitle="Match three faces" leading={icon(Dices)} chevron to="/app/profile/labs/slots" />

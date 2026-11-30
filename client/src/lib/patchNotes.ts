@@ -5,8 +5,8 @@ export const PATCH_NOTES: readonly PatchNote[] = [
     {
         version: "1.8.0",
         date: "Dec 1, 2026",
-        title: "The Assembly",
-        changes: ["The Assembly (Dakarai and Anthony) gets its own corner next to the committee, with a shape sorter lab: drag each block into the hole with its shape."],
+        title: "Shape sorter",
+        changes: ["Shape sorter lab (in Labs): drag each block into the hole with its shape. The Assembly (Dakarai and Anthony) also gets its own corner next to the committee."],
     },
     {
         version: "1.7.0",

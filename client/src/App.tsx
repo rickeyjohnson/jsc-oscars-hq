@@ -139,7 +139,7 @@ const App = () => {
                     <Route path="profile/wrapped" element={<WrappedPage />} />
                     <Route path="profile/labs/stickers" element={<VoteStickers />} />
                     <Route path="profile/labs/markets" element={<MarketsPage />} />
-                    <Route path="profile/assembly/shapes" element={<ShapeSorter />} />
+                    <Route path="profile/labs/shapes" element={<ShapeSorter />} />
                     <Route path="profile/labs/trophies" element={<TrophyShelf />} />
                     <Route
                         element={

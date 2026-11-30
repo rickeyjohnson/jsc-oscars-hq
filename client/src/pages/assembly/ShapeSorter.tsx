@@ -1,10 +1,7 @@
 import { useRef, useState, type PointerEvent } from "react"
-import { useUserData } from "../../context/UserContenxt"
-import { isAssembly } from "../../lib/assembly"
 import { makeRound, tryFit, type Piece, type ShapeId } from "../../lib/labs/shapeSorter"
 import { Button } from "../../ui/Button"
 import { Card } from "../../ui/Card"
-import { NotFound } from "../../ui/NotFound"
 import { Screen } from "../../ui/Screen"
 import { PEBBLE_FILL } from "../../ui/logic/pebble"
 
@@ -152,10 +149,8 @@ export function Game() {
     )
 }
 
-/** The Assembly's lab: a shape sorter. Only Dakarai and Anthony can open it. */
+/** Shape sorter lab. Everyone can play it from Labs; the Assembly also has it in their own corner. */
 export default function ShapeSorter() {
-    const { member } = useUserData()
-    if (!isAssembly(member?.name)) return <NotFound />
     return (
         <Screen title="Shape sorter" back={{ to: "/app/profile", label: "You" }}>
             <Game />
