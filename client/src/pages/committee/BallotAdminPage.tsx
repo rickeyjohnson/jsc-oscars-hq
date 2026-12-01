@@ -128,7 +128,7 @@ const BallotAdminPage = () => {
     for (const d of Object.values(family.details)) for (const c of d.categories) for (const n of c.nominees) names[n.id] = n.display_name
     const nameOf = (id: string) => names[id] ?? "Unknown nominee"
 
-    const rows = completionByMember(family.members, family.votes[sel.id] ?? [], detail.categories.length, new Set(family.submitters?.[sel.id] ?? []))
+    const rows = completionByMember(family.members, family.votes[sel.id] ?? [], detail.categories.length)
     const sum = votedSummary(rows)
     const blockers = sel.status === "draft" ? publishBlockers(detail) : []
     const committeeRound = sel.round === "committee"
@@ -450,7 +450,7 @@ const BallotAdminPage = () => {
             >
                 <p className="text-callout text-label-2">
                     {sum.finished} of {sum.claimed} have finished.
-                    {left.length > 0 ? ` ${left.join(", ")} ${left.length === 1 ? "has" : "have"} not submitted (a submitted ballot counts as finished, even with categories skipped) and cannot add or change votes after this.` : " Everyone has finished."}
+                    {left.length > 0 ? ` ${left.join(", ")} ${left.length === 1 ? "has" : "have"} votes missing (some may have skipped a category on purpose) and cannot add or change votes after this.` : " Everyone has finished."}
                     {sum.unclaimed > 0 ? ` ${plural(sum.unclaimed, "member")} has not signed up.` : ""}
                 </p>
                 <p className="text-callout text-label-2">Votes already cast are kept, and the results are recorded right away. You can reopen it until the winners are revealed.</p>

@@ -63,14 +63,13 @@ export function stepperSteps(i: { phase: Phase; hasTiebreak: boolean; tiesNeeded
 
 // ---------------------------------------------------------------- who voted
 
-// Submitting finishes a ballot, even with categories skipped.
-export const isFinished = (r: MemberCompletion): boolean => r.claimed && (Boolean(r.submitted) || (r.total > 0 && r.voted >= r.total))
+export const isFinished = (r: MemberCompletion): boolean => r.claimed && r.total > 0 && r.voted >= r.total
 
 export function votedSummary(rows: MemberCompletion[]) {
     const claimed = rows.filter((r) => r.claimed)
     const finished = claimed.filter(isFinished).length
-    const none = claimed.filter((r) => r.voted === 0 && !isFinished(r)).length
-    // "finished" means submitted or every category voted; someone who skipped a category on purpose is "partial", not "not started"
+    const none = claimed.filter((r) => r.voted === 0).length
+    // "finished" means every category voted; someone who skipped a category on purpose is "partial", not "not started"
     return { claimed: claimed.length, finished, left: claimed.length - finished, unclaimed: rows.length - claimed.length, none, partial: claimed.length - finished - none }
 }
 

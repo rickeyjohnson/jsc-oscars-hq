@@ -13,7 +13,6 @@ export type HomeIO = {
     fetchReleaseStatus(seasonId: string): Promise<ReleaseStatus>
     fetchAllVotes(ballotId: string): Promise<VoteRow[]>
     fetchMembers(): Promise<Member[]>
-    fetchSubmitterIds?(ballotId: string): Promise<string[]>
 }
 
 export type HomeData = {
@@ -57,9 +56,9 @@ export async function loadHomeData(isCommittee: boolean, io: HomeIO, now: Date):
         const open = summaries.find((b) => b.round === "main" && b.status === "open" && new Date(b.closes_at).getTime() > now.getTime())
         if (open) {
             jobs.push(
-                Promise.all([io.fetchAllVotes(open.id), io.fetchMembers(), io.fetchSubmitterIds?.(open.id) ?? Promise.resolve([] as string[])]).then(
-                    ([votes, members, subs]) => {
-                        data.completion = { ballot: open, members: completionByMember(members, votes, open.category_count, new Set(subs)) }
+                Promise.all([io.fetchAllVotes(open.id), io.fetchMembers()]).then(
+                    ([votes, members]) => {
+                        data.completion = { ballot: open, members: completionByMember(members, votes, open.category_count) }
                     },
                     (e) => void (data.errors.completion = asError(e)),
                 ),
