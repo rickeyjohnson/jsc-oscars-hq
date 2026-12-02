@@ -38,7 +38,7 @@ export const WIDGETS: readonly WidgetDef[] = [
     { id: "notVoted", title: "Who hasn't voted", blurb: "Members who haven't voted yet", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: true, span: 2, color: "grape" },
     { id: "attention", title: "Needs your attention", blurb: "Things that need a committee decision", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 2, color: "cherry" },
     { id: "ballotHealth", title: "Ballot health", blurb: "How complete the ballot is", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 1, color: "strawberry" },
-    { id: "tiebreak", title: "Tiebreak status", blurb: "Ties that need a call", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 1, color: "lime" },
+    { id: "tiebreak", title: "Tiebreak status", blurb: "Ties that need a call", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 2, color: "lime" },
     { id: "revealReadiness", title: "Reveal readiness", blurb: "Checks before results go live", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 1, color: "lemon" },
 ]
 

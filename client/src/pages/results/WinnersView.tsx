@@ -1,3 +1,5 @@
+import { useState, type ReactNode } from "react"
+import { ChevronDown } from "lucide-react"
 import { RevealCard } from "../../ui/RevealCard"
 import { EmptyState } from "../../ui/EmptyState"
 import { Trophy } from "lucide-react"
@@ -13,18 +15,37 @@ export function WinnersView({ cards, avatars }: { cards: ResultCard[]; avatars: 
         else sections.push({ name: card.ballot, cards: [{ card, index }] })
     })
     const titled = sections.length > 1
-    return (
-        <div className="space-y-8">
-            {sections.map((s, n) => (
-                <section key={`${s.name}-${n}`} aria-label={titled ? s.name : undefined} className="space-y-3">
-                    {titled && s.name && <h3 className="font-display text-title-2">{s.name}</h3>}
-                    <div className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2">
-                        {s.cards.map(({ card, index }) => (
-                            <RevealCard key={card.category_id} card={card} index={index} avatars={avatars} />
-                        ))}
-                    </div>
-                </section>
+    const grid = (list: { card: ResultCard; index: number }[]) => (
+        <div className="grid grid-cols-1 gap-4 min-[1024px]:grid-cols-2">
+            {list.map(({ card, index }) => (
+                <RevealCard key={card.category_id} card={card} index={index} avatars={avatars} />
             ))}
         </div>
+    )
+    if (!titled) return grid(sections[0].cards)
+    return (
+        <div className="space-y-3">
+            {sections.map((s, n) => (
+                <BallotSection key={`${s.name}-${n}`} name={s.name ?? "Ballot"} count={s.cards.length} startOpen={n === 0}>
+                    {grid(s.cards)}
+                </BallotSection>
+            ))}
+        </div>
+    )
+}
+
+function BallotSection({ name, count, startOpen, children }: { name: string; count: number; startOpen: boolean; children: ReactNode }) {
+    const [open, setOpen] = useState(startOpen)
+    return (
+        <section className="overflow-hidden rounded-card bg-surface-2">
+            <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left">
+                <span className="min-w-0">
+                    <span className="block font-display text-title-2">{name}</span>
+                    <span className="block text-footnote text-label-2">{count} {count === 1 ? "category" : "categories"}</span>
+                </span>
+                <ChevronDown aria-hidden className={`size-5 shrink-0 text-label-2 transition-transform ${open ? "rotate-180" : ""}`} />
+            </button>
+            {open && <div className="p-4 pt-1">{children}</div>}
+        </section>
     )
 }
