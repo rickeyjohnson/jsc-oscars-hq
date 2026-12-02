@@ -330,7 +330,7 @@ const BallotAdminPage = () => {
 
     return (
         <Screen title={sel.name} back={{ to: "/app/profile/ballots", label: "Ballots" }} width="wide">
-            <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)_1fr] lg:items-start">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)_1fr] lg:items-start">
                 {refreshFailed && (
                     <div role="status" className="flex items-center justify-between gap-3 rounded-card border-l-4 border-pebble-lemon bg-surface p-3 text-callout lg:col-span-2">
                         <span>Couldn't refresh. What you see may be out of date.</span>

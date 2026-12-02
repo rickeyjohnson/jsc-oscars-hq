@@ -58,7 +58,7 @@ const BallotsPage = () => {
             {error && <ErrorState title={COPY.somethingWrong} body={COPY.loadFailed("ballots")} onRetry={retry} />}
             {!error && ballots === null && (
                 <SkeletonScreen label="Loading ballots">
-                    <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
                         <Skeleton shape="card" />
                         <Skeleton shape="card" />
                         <Skeleton shape="card" />
@@ -66,7 +66,7 @@ const BallotsPage = () => {
                 </SkeletonScreen>
             )}
             {!error && ballots !== null && filtered.length > 0 && (
-                <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
                     {filtered.map((b) => (
                         <BallotCard key={b.id} ballot={b} now={now} />
                     ))}

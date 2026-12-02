@@ -157,7 +157,7 @@ const ManageBallotsPage = () => {
                 </div>
             )}
             {!error && ballots && (ballots.length > 0 || unsaved) && (
-                <div className="grid gap-x-8 gap-y-5 lg:grid-cols-2 lg:items-start">
+                <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-2 lg:items-start">
                     <div className="space-y-5">
                         {tab === "drafts" && unsaved && (
                             <section aria-label="Unsaved work">
