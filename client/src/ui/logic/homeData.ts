@@ -25,8 +25,10 @@ export type HomeData = {
     checks: ReleaseCheck[] | null
     // null when there is no open main ballot (or the fetch failed, see errors.completion)
     completion: { ballot: BallotSummary; members: MemberCompletion[] } | null
+    // committee only: who has voted in each open tiebreak round
+    tiebreaks?: { ballot: BallotSummary; members: MemberCompletion[] }[]
     // a failing widget fetch only blanks that widget; the base season/ballots fetch stays fatal
-    errors: Partial<Record<"results" | "committee" | "completion", Error>>
+    errors: Partial<Record<"results" | "committee" | "completion" | "tiebreaks", Error>>
 }
 const asError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)))
 
@@ -61,6 +63,17 @@ export async function loadHomeData(isCommittee: boolean, io: HomeIO, now: Date):
                         data.completion = { ballot: open, members: completionByMember(members, votes, open.category_count) }
                     },
                     (e) => void (data.errors.completion = asError(e)),
+                ),
+            )
+        }
+        const ties = summaries.filter((b) => b.round === "tiebreak" && b.status === "open" && new Date(b.closes_at).getTime() > now.getTime())
+        if (ties.length > 0) {
+            jobs.push(
+                Promise.all([Promise.all(ties.map((b) => io.fetchAllVotes(b.id))), io.fetchMembers()]).then(
+                    ([votes, members]) => {
+                        data.tiebreaks = ties.map((b, i) => ({ ballot: b, members: completionByMember(members, votes[i], b.category_count) }))
+                    },
+                    (e) => void (data.errors.tiebreaks = asError(e)),
                 ),
             )
         }

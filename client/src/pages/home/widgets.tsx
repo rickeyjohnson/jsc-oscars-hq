@@ -510,8 +510,10 @@ function BallotHealth({ state }: Props) {
 function Tiebreak({ state, now }: Props) {
     const rounds = (state.data?.summaries ?? []).filter((b) => b.round === "tiebreak" && b.status === "open" && new Date(b.closes_at).getTime() > now.getTime())
     const left = rounds.reduce((n, b) => n + b.category_count, 0)
+    const status: Status = state.data?.errors.tiebreaks ? "error" : baseStatus(state)
+    const votes = state.data?.tiebreaks ?? []
     return (
-        <Widget id="tiebreak" status={baseStatus(state)} retry={state.reload} to="/app/profile/ballots">
+        <Widget id="tiebreak" status={status} retry={state.reload} to="/app/profile/ballots">
             {rounds.length === 0 ? (
                 <p className="text-callout text-label-2">No tiebreak rounds are open.</p>
             ) : (
@@ -521,6 +523,31 @@ function Tiebreak({ state, now }: Props) {
                     <p className="mt-1 text-footnote text-label-2">
                         {left} {left === 1 ? "category" : "categories"} left
                     </p>
+                    {votes.map(({ ballot, members }) => {
+                        const done = members.filter((m) => m.voted >= m.total).map((m) => m.name)
+                        const behind = members.filter((m) => m.voted < m.total).map((m) => m.name)
+                        return (
+                            <table key={ballot.id} className="mt-3 w-full table-fixed border-collapse text-left">
+                                <caption className="pb-1 text-left text-footnote font-bold text-label-2">{ballot.name}</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" className="w-1/2 pb-1 text-footnote font-bold text-label-2">
+                                            Voted · {done.length}
+                                        </th>
+                                        <th scope="col" className="w-1/2 pb-1 text-footnote font-bold text-label-2">
+                                            Not yet · {behind.length}
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <Faces names={done} label="Voted" />
+                                        <Faces names={behind} label="Not yet" />
+                                    </tr>
+                                </tbody>
+                            </table>
+                        )
+                    })}
                 </>
             )}
         </Widget>
