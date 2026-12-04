@@ -3,6 +3,19 @@ export type PatchNote = { version: string; date: string; title: string; changes:
 /** Newest first. Add an entry here whenever something ships; the newest one is the app's version. */
 export const PATCH_NOTES: readonly PatchNote[] = [
     {
+        version: "1.9.0",
+        date: "Dec 3, 2026",
+        title: "Credits and the shop",
+        changes: [
+            "Credits mean something now. Higher or lower pays 1 credit for every 3 in a row, and a slot jackpot pays 2. Games pay up to 20 a day. Markets are still the way to get rich.",
+            "The Shop (in You, under Labs): a Larry refill, an avatar ring, and a title next to your name.",
+            "After the reveal: a victory lap, a hot take poll, an asterisk on a result, an acceptance speech ticket, and your own named award. Polls, footnotes, awards and typed titles are approved by the committee first, and a turned-down one is refunded.",
+            "Extra vote and MYOC auto acceptance are tokens: buy one after the reveal, spend it from next season. An extra vote counts double in one category; auto acceptance skips the committee review for one idea.",
+            "The Markets leaderboard now ranks lifetime market profit, so shopping never changes your place.",
+            "Results are grouped by ballot, and the committee can export a stats CSV (wins, noms, win %) for each ballot.",
+        ],
+    },
+    {
         version: "1.8.0",
         date: "Dec 1, 2026",
         title: "Shape sorter",

@@ -279,7 +279,7 @@ describe("Home rework", () => {
         renderHome()
         fireEvent.click(screen.getByRole("button", { name: "Customize Home" }))
         expect(screen.getByText("Date, place, calendar")).toBeTruthy()
-        expect(screen.getAllByText(/appears after results are released/i)).toHaveLength(1) // Leaderboard
+        expect(screen.getAllByText(/appears after results are released/i)).toHaveLength(3) // Leaderboard, Victory lap, Hot take
     })
     it("phones lay half-width widgets two-up; full-width widgets span both columns", () => {
         const { container } = renderHome()

@@ -10,9 +10,9 @@ describe("widget blurbs", () => {
 })
 
 describe("resolveWidgets", () => {
-    it("member defaults: 9 (incl. MYOC, hidden by Home until a window exists), still 9 after release", () => {
+    it("member defaults: 9 (incl. MYOC, hidden by Home until a window exists), 11 after release (adds the shop's victory lap and hot take)", () => {
         expect(ids(resolveWidgets(null, { isCommittee: false, released: false }))).toEqual(["ceremony", "countdown", "pending", "ballotCloses", "progress", "myoc", "yourStats", "trophyCase", "careerLine"])
-        expect(resolveWidgets(null, { isCommittee: false, released: true })).toHaveLength(9)
+        expect(ids(resolveWidgets(null, { isCommittee: false, released: true }))).toEqual(["ceremony", "countdown", "pending", "ballotCloses", "progress", "myoc", "yourStats", "trophyCase", "careerLine", "victoryLap", "hotTake"])
     })
     it("committee defaults: 10", () => {
         expect(ids(resolveWidgets(null, { isCommittee: true, released: false }))).toEqual(["ceremony", "countdown", "pending", "ballotCloses", "progress", "myoc", "yourStats", "trophyCase", "careerLine", "notVoted"])

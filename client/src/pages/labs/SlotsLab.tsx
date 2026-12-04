@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Copy, Dices } from "lucide-react"
 import { fetchMemberAvatars, fetchMembers } from "../../api/members"
 import { copyText } from "../../lib/clipboard"
+import { spinSlots } from "../../api/shop"
 import { recordSpin } from "../../lib/labs/records"
 import { MISS_LINES, PAIR_LINES, jackpotShare, outcomeOf, spinReels, type Outcome } from "../../lib/labs/slots"
 import { resolveSiteBase } from "../../lib/siteUrl"
@@ -42,34 +43,42 @@ const SlotsLab = () => {
     const busy = spinning.some(Boolean)
     const pull = () => {
         if (busy || members.length === 0) return
-        const target = spinReels(Math.random, members.length)
         setResult(null)
+        // The server rolls the reels (so a jackpot can pay credits). If it can't, fall back to a local roll with no payout.
+        const roll = spinSlots(members.length).catch(() => null)
+        let target: [number, number, number] = [0, 0, 0]
+        let paid = 0
         const finish = () => {
             setFaces(target)
             setSpinning([false, false, false])
             const outcome = outcomeOf(target)
-            setResult({ outcome, line: outcome === "jackpot" ? `JACKPOT! ${members[target[0]].name} x3` : outcome === "pair" ? pickLine(PAIR_LINES) : pickLine(MISS_LINES) })
+            const base = outcome === "jackpot" ? `JACKPOT! ${members[target[0]].name} x3` : outcome === "pair" ? pickLine(PAIR_LINES) : pickLine(MISS_LINES)
+            setResult({ outcome, line: paid > 0 ? `${base} +${paid} credits` : base })
             setStats((s) => ({ spins: s.spins + 1, jackpots: s.jackpots + (outcome === "jackpot" ? 1 : 0) }))
             recordSpin(outcome === "jackpot")
         }
-        if (reduced) return finish()
         setSpinning([true, true, true])
         stopped.current = [false, false, false]
-        const tick = window.setInterval(() => setFaces((f) => f.map((v, i) => (stopped.current[i] ? v : Math.floor(Math.random() * members.length))) as [number, number, number]), TICK)
-        timers.current.push(tick)
-        STOPS.forEach((ms, i) =>
-            timers.current.push(
-                window.setTimeout(() => {
-                    stopped.current[i] = true
-                    setSpinning((s) => s.map((v, j) => (j === i ? false : v)) as [boolean, boolean, boolean])
-                    setFaces((f) => f.map((v, j) => (j === i ? target[i] : v)) as [number, number, number])
-                    if (i === STOPS.length - 1) {
-                        window.clearInterval(tick)
-                        finish()
-                    }
-                }, ms),
-            ),
-        )
+        const tick = reduced ? 0 : window.setInterval(() => setFaces((f) => f.map((v, i) => (stopped.current[i] ? v : Math.floor(Math.random() * members.length))) as [number, number, number]), TICK)
+        if (tick) timers.current.push(tick)
+        void roll.then((server) => {
+            target = server?.faces ?? spinReels(Math.random, members.length)
+            paid = server?.paid ?? 0
+            if (reduced) return finish()
+            STOPS.forEach((ms, i) =>
+                timers.current.push(
+                    window.setTimeout(() => {
+                        stopped.current[i] = true
+                        setSpinning((s) => s.map((v, j) => (j === i ? false : v)) as [boolean, boolean, boolean])
+                        setFaces((f) => f.map((v, j) => (j === i ? target[i] : v)) as [number, number, number])
+                        if (i === STOPS.length - 1) {
+                            window.clearInterval(tick)
+                            finish()
+                        }
+                    }, ms),
+                ),
+            )
+        })
     }
 
     const jackpot = result?.outcome === "jackpot"
@@ -81,7 +90,7 @@ const SlotsLab = () => {
     return (
         <Screen title="Slot machine" back={{ to: "/app/profile", label: "You" }}>
             <div className="space-y-4">
-                <p className="text-callout text-label-2">Match three faces for a jackpot. No money, just glory.</p>
+                <p className="text-callout text-label-2">Match three faces for a jackpot. A jackpot pays 2 credits, up to 20 a day from games.</p>
                 <div className={`rounded-card p-4 transition-colors duration-300 motion-reduce:transition-none ${jackpot ? "bg-pebble-lemon" : "bg-surface"}`}>
                     <div className="flex items-center justify-center gap-3">
                         {faces.map((f, i) => {

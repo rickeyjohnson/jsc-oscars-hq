@@ -42,6 +42,11 @@ export function RevealCard({ card, index, avatars }: { card: ResultCard; index: 
                         {card.note && <p className="mt-3 text-center text-footnote text-label-2">{card.note}</p>}
                     </>
                 )}
+                {card.asterisks?.map((a, i) => (
+                    <p key={i} className="mt-2 text-center text-footnote italic text-label-2">
+                        {a.text} <span className="not-italic">({a.name})</span>
+                    </p>
+                ))}
             </div>
         </section>
     )

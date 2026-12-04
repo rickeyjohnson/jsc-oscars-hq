@@ -1,6 +1,8 @@
-import { useEffect, useId, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useId, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { Mail, Trophy } from "lucide-react"
+import { fetchHotTakes, fetchVictoryLaps, voteHotTake } from "../../api/shop"
+import { Button } from "../../ui/Button"
 import { Avatar } from "../../ui/Avatar"
 import { MemberAvatar } from "../../ui/MemberAvatar"
 import { Countdown } from "../../ui/Countdown"
@@ -581,6 +583,70 @@ function RevealReadiness({ state }: Props) {
     )
 }
 
+/** Fetches once; a failure just hides the widget (these are extras, not data anyone needs). */
+function useShopFeed<T>(load: () => Promise<T[]>): { rows: T[] | null; reload: () => void } {
+    const [rows, setRows] = useState<T[] | null>(null)
+    const run = useCallback(() => {
+        load().then(setRows, () => setRows([]))
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
+    useEffect(run, [run])
+    return { rows, reload: run }
+}
+
+function VictoryLapWidget({ state }: Props) {
+    const { rows } = useShopFeed(fetchVictoryLaps)
+    if (rows === null || rows.length === 0) return null
+    return (
+        <Widget id="victoryLap" status="ready" retry={state.reload}>
+            <ul className="list-none space-y-2 p-0">
+                {rows.map((r) => (
+                    <li key={r.purchaseId} className="text-title-3">
+                        {r.name} <span className="text-label-2">took a victory lap for {r.category}</span>
+                    </li>
+                ))}
+            </ul>
+        </Widget>
+    )
+}
+
+function HotTakeWidget({ state }: Props) {
+    const { rows, reload } = useShopFeed(fetchHotTakes)
+    const [busy, setBusy] = useState(false)
+    if (rows === null || rows.length === 0) return null
+    const vote = async (id: string, yes: boolean) => {
+        setBusy(true)
+        try {
+            await voteHotTake(id, yes)
+            reload()
+        } catch (e) {
+            console.error(e)
+        } finally {
+            setBusy(false)
+        }
+    }
+    return (
+        <Widget id="hotTake" status="ready" retry={state.reload}>
+            <ul className="list-none space-y-4 p-0">
+                {rows.map((r) => (
+                    <li key={r.purchaseId}>
+                        <p className="text-title-3">{r.question}</p>
+                        <p className="text-footnote text-label-2">Asked by {r.name}</p>
+                        <div className="mt-2 flex items-center gap-2">
+                            <Button size="sm" variant={r.myVote === true ? "primary" : "secondary"} disabled={busy} onClick={() => void vote(r.purchaseId, true)}>
+                                Yes · {r.yes}
+                            </Button>
+                            <Button size="sm" variant={r.myVote === false ? "primary" : "secondary"} disabled={busy} onClick={() => void vote(r.purchaseId, false)}>
+                                No · {r.no}
+                            </Button>
+                        </div>
+                    </li>
+                ))}
+            </ul>
+        </Widget>
+    )
+}
+
 function Myoc({ state, now }: Props) {
     if (state.myoc === undefined) return <Widget id="myoc" status="loading" retry={state.reload} to="/app/profile/settings/myoc">{null}</Widget>
     const view = state.myoc ? myocHomeView(state.myoc.window, state.myoc.sent, now) : null
@@ -618,6 +684,8 @@ const RENDER: Record<WidgetId, (p: Props) => ReactNode> = {
     attention: (p) => <Attention {...p} />,
     ballotHealth: (p) => <BallotHealth {...p} />,
     tiebreak: (p) => <Tiebreak {...p} />,
+    victoryLap: (p) => <VictoryLapWidget {...p} />,
+    hotTake: (p) => <HotTakeWidget {...p} />,
     revealReadiness: (p) => <RevealReadiness {...p} />,
 }
 

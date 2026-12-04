@@ -3,6 +3,8 @@ import type { VoteRow } from "../types"
 import { fetchAllPages } from "../lib/paging"
 import { invalidateBallots } from "../lib/cache/invalidate"
 import { withTimeout } from "../lib/timeout"
+import { fetchExtraVotes } from "./shop"
+import { applyExtraVotes } from "../lib/shop/extraVotes"
 
 // votes.voter_id is the auth user id (default auth.uid()); RLS enforces window, self-vote and claim.
 // The id comes from the local session (no auth-server round trip on every tap); RLS still checks the JWT on the server.
@@ -51,8 +53,14 @@ export const addNominee = async (categoryId: string, displayName: string, member
     return data as string
 }
 
-// Committee only (RLS): every vote on a ballot.
-export const fetchAllVotes = async (ballotId: string): Promise<VoteRow[]> =>
+// Committee only (RLS): every vote on a ballot. Extra votes spent from the shop are added as repeat rows, so every tally counts them
+// (who-has-voted counts are by distinct category, so repeats don't change those). A failure to read extras just counts plain votes.
+export const fetchAllVotes = async (ballotId: string): Promise<VoteRow[]> => {
+    const [votes, extras] = await Promise.all([fetchRawVotes(ballotId), fetchExtraVotes(ballotId).catch(() => [])])
+    return applyExtraVotes(votes, extras)
+}
+
+const fetchRawVotes = async (ballotId: string): Promise<VoteRow[]> =>
     fetchAllPages<VoteRow>(async (from, to) => {
         const { data, error } = await supabase
             .from("votes")

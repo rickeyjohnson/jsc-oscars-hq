@@ -28,6 +28,7 @@ import { peekBallotDetail } from "../lib/cache/detail"
 import { Skeleton, SkeletonScreen } from "../ui/Skeleton"
 import { COPY } from "../ui/copy"
 import { withTimeout } from "../lib/timeout"
+import { fetchMyTokens, type Tokens } from "../api/shop"
 
 // Module-level so the clock read is not seen as render-time work.
 const closesDate = (iso?: string): Date => new Date(iso ?? Date.now() + 1)
@@ -53,6 +54,13 @@ const VotePage = () => {
     const [loadError, setLoadError] = useState<string | null>(null)
     const [attempt, setAttempt] = useState(0)
     const [idx, setIdx] = useState(0)
+    // Shop tokens: only read to show the "use extra vote" button; a failure just hides it.
+    const [tokens, setTokens] = useState<Tokens | null>(null)
+    const loadTokens = useCallback(() => {
+        if (!myUserId) return
+        fetchMyTokens(myUserId).then(setTokens, () => setTokens(null))
+    }, [myUserId])
+    useEffect(loadTokens, [loadTokens])
     // The Submit page can send you straight to a skipped category.
     const jumpToOnLoad = useRef((location.state as { jumpTo?: number } | null)?.jumpTo)
     const [jumpOpen, setJumpOpen] = useState(false)
@@ -231,6 +239,13 @@ const VotePage = () => {
     const upcoming = ballot.status === "open" && now < new Date(ballot.opens_at).getTime()
     const readOnly = ballot.status !== "open" || upcoming || now >= new Date(ballot.closes_at).getTime()
     const total = ballot.categories.length
+    // The extra vote button only shows on an open main ballot, when I hold an unspent token or already spent one on this ballot.
+    const spentHere = tokens?.extraVoteSpent[ballotId]
+    const extraVoteFor = (categoryId: string) => {
+        if (!tokens || ballot.round !== "main") return undefined
+        if (spentHere) return { ballotId, state: spentHere === categoryId ? ("spent_here" as const) : ("spent_elsewhere" as const), onSpent: loadTokens }
+        return tokens.extraVote > 0 ? { ballotId, state: "available" as const, onSpent: loadTokens } : undefined
+    }
     const voted = votedCount(myVotes, ids)
     const left = total - voted
     const failedIds = new Set(ids.filter((id) => messages[id]?.tone === "error"))
@@ -370,6 +385,7 @@ const VotePage = () => {
                         onClear={() => { save(c.id, null, () => clearVote(ballotId, c.id)) }}
                         onAddOption={(name) => { addOption(c.id, name) }}
                         onAddGroup={(mids) => { addGroup(c.id, mids) }}
+                        extraVote={extraVoteFor(c.id)}
                         groupOpen={groupOpenFor === c.id}
                         onGroupOpenChange={(o) => setGroupOpenFor(o ? c.id : null)}
                     />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Clapperboard } from "lucide-react"
 import { fetchCurrentSeason } from "../../api/ballots"
 import { fetchSeasonResults } from "../../api/results"
+import { fetchAsterisks, fetchSpecialAwards, type SpecialAward } from "../../api/shop"
 import { useAvatarOverrides } from "../../lib/photoOverrides"
 import { fetchMemberAvatars } from "../../api/members"
 import { useUserData } from "../../context/UserContenxt"
@@ -21,7 +22,7 @@ type Load =
     | { state: "error" }
     | { state: "sealed"; season: Season }
     | { state: "none" }
-    | { state: "ready"; season: Season; released: boolean; cards: ResultCard[]; avatars: Record<string, string | null> }
+    | { state: "ready"; season: Season; released: boolean; cards: ResultCard[]; awards: SpecialAward[]; avatars: Record<string, string | null> }
 
 /** Winners: this season's results. Sealed for members until the committee releases them; nothing is requested before that. */
 const NO_AVATARS: Record<string, string | null> = {}
@@ -50,9 +51,17 @@ export function WinnersPane() {
                 setLoad({ state: "sealed", season })
                 return
             }
-            const [{ categories, results }, avatars] = await Promise.all([fetchSeasonResults(season.id), fetchMemberAvatars().catch(() => ({}) as Record<string, string | null>)])
+            // Footnotes and special awards only exist once the reveal is out; a failure just hides them.
+            const [{ categories, results }, avatars, notes, awards] = await Promise.all([
+                fetchSeasonResults(season.id),
+                fetchMemberAvatars().catch(() => ({}) as Record<string, string | null>),
+                released ? fetchAsterisks(season.id).catch(() => []) : Promise.resolve([]),
+                released ? fetchSpecialAwards(season.id).catch(() => []) : Promise.resolve([]),
+            ])
             if (mine !== seq.current) return
-            setLoad({ state: "ready", season, released, cards: buildResultCards(categories, results), avatars })
+            const byCategory: Record<string, { text: string; name: string }[]> = {}
+            for (const n of notes) (byCategory[n.categoryId] ??= []).push({ text: n.text, name: n.name })
+            setLoad({ state: "ready", season, released, cards: buildResultCards(categories, results, byCategory), awards, avatars })
         } catch (e) {
             if (mine !== seq.current) return
             console.error("Error loading results: ", e)
@@ -117,6 +126,20 @@ export function WinnersPane() {
                 <h2 className="font-display text-title-1 sm:text-large-title">And the winners are…</h2>
             </div>
             <WinnersView cards={load.cards} avatars={liveAvatars} />
+            {load.awards.length > 0 && (
+                <section className="space-y-3">
+                    <h3 className="font-display text-title-2">Special awards</h3>
+                    <ul className="list-none space-y-3 p-0">
+                        {load.awards.map((a) => (
+                            <li key={a.purchaseId} className="rounded-card border-l-4 border-pebble-lemon bg-surface p-4">
+                                <p className="font-display text-title-2">{a.title}</p>
+                                <p className="text-callout">Goes to {a.recipient}</p>
+                                <p className="text-footnote text-label-2">Named by {a.buyer}{a.reason ? `: ${a.reason}` : ""}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
         </div>
     )
 }

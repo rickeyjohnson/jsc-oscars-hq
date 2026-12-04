@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import { Copy } from "lucide-react"
 import { fetchMemberAvatars } from "../../api/members"
+import { earnHigherLower } from "../../api/shop"
+import { creditsForStreak } from "../../lib/shop/earning"
 import { copyText } from "../../lib/clipboard"
 import { pickPair, shareText, winnerSide, type Pair } from "../../lib/labs/higherLower"
 import { resolveSiteBase } from "../../lib/siteUrl"
@@ -51,11 +53,12 @@ function CountUp({ value, fmt }: { value: number; fmt: (v: number) => string }) 
     return <>{fmt(shown)}</>
 }
 
-function Game({ model, avatars }: { model: StatsModel; avatars: Record<string, string | null> }) {
+export function Game({ model, avatars }: { model: StatsModel; avatars: Record<string, string | null> }) {
     const [pair, setPair] = useState<Pair | null>(() => pickPair(Math.random, model))
     const [phase, setPhase] = useState<Phase>("ask")
     const [chosen, setChosen] = useState<"a" | "b" | null>(null)
     const [streak, setStreak] = useState(0)
+    const [earned, setEarned] = useState(0)
     const [best, setBest] = useState(readBest)
     const [newBest, setNewBest] = useState(false)
     // the result line and Next button wait until the numbers have counted up
@@ -77,9 +80,16 @@ function Game({ model, avatars }: { model: StatsModel; avatars: Record<string, s
     const pick = (side: "a" | "b") => {
         if (phase !== "ask") return
         setChosen(side)
+        setEarned(0)
         if (side === winnerSide(pair)) {
-            setStreak((s) => s + 1)
+            const next = streak + 1
+            setStreak(next)
             setPhase("right")
+            if (creditsForStreak(next) > 0) {
+                earnHigherLower(next)
+                    .then((r) => setEarned(r.paid))
+                    .catch(() => {})
+            }
         } else {
             if (streak > best) {
                 setBest(streak)
@@ -143,7 +153,7 @@ function Game({ model, avatars }: { model: StatsModel; avatars: Record<string, s
                 {card("b")}
             </div>
             <p aria-live="polite" className="min-h-6 text-center text-headline">
-                {!settled ? "" : phase === "right" ? "Correct!" : phase === "wrong" ? (newBest ? `Wrong. New best streak: ${streak}!` : `Wrong. You got ${streak} in a row.`) : ""}
+                {!settled ? "" : phase === "right" ? (earned > 0 ? `Correct! +${earned} credit${earned === 1 ? "" : "s"}` : "Correct!") : phase === "wrong" ? (newBest ? `Wrong. New best streak: ${streak}!` : `Wrong. You got ${streak} in a row.`) : ""}
             </p>
             {settled && phase === "right" && (
                 <Button fullWidth onClick={next}>

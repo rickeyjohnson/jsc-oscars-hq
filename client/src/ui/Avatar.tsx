@@ -15,6 +15,7 @@ export function Avatar({
     struck,
     pebble,
     onPebble,
+    cosmeticRing,
 }: {
     id: string
     name: string
@@ -27,6 +28,8 @@ export function Avatar({
     pebble?: PebbleName
     /** Sitting on a card filled with this pebble: ink face, no ring. */
     onPebble?: boolean
+    /** A ring bought in the shop (classes from lib/shop/cosmetics). Replaces the normal ring. */
+    cosmeticRing?: string | null
 }) {
     const [failed, setFailed] = useState(false)
     const [loaded, setLoaded] = useState(false)
@@ -37,7 +40,7 @@ export function Avatar({
     return (
         <span
             {...a11y}
-            className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold ${avatarSizeClass(size)} ${showImg ? "bg-surface-2" : onPebble ? PEBBLE_INK_FACE[pebbleName] : `${peb.bg} ${peb.text}`} ${ring && !onPebble ? AVATAR_RING[ring] : ""} ${ring === "pebble" && !onPebble ? PEBBLE_RING[pebbleName] : ""} ${struck ? "opacity-60" : ""}`}
+            className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold ${avatarSizeClass(size)} ${showImg ? "bg-surface-2" : onPebble ? PEBBLE_INK_FACE[pebbleName] : `${peb.bg} ${peb.text}`} ${cosmeticRing && !onPebble ? cosmeticRing : `${ring && !onPebble ? AVATAR_RING[ring] : ""} ${ring === "pebble" && !onPebble ? PEBBLE_RING[pebbleName] : ""}`} ${struck ? "opacity-60" : ""}`}
         >
             {showImg ? <img
                     src={avatarSrc(src!, size)}

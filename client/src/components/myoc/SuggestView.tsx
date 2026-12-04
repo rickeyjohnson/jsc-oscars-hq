@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react"
 import { Lightbulb } from "lucide-react"
 import { fetchMyIdeas, submitIdea, withdrawIdea } from "../../api/myoc"
+import { fetchMyTokens } from "../../api/shop"
+import { useUserData } from "../../context/UserContenxt"
+import AutoAcceptButton from "./AutoAcceptButton"
 import {
     canChange, closesLabel, hasErrors, hintLabel, memberStatusLabel, myocErrorKind, myocMessage, MYOC_LOAD_FAILED, MYOC_UNAVAILABLE,
     validateIdea, type IdeaDraft, type IdeaErrors, type MyocIdea, type MyocWindow, type WindowPhase,
@@ -36,6 +39,12 @@ export function SuggestView({ window: w, phase, now }: { window: MyocWindow | nu
     const [formError, setFormError] = useState<string | null>(null)
     const [editing, setEditing] = useState<MyocIdea | null>(null)
     const [withdrawing, setWithdrawing] = useState<string | null>(null)
+    const { profile } = useUserData()
+    const [autoTokens, setAutoTokens] = useState(0)
+    useEffect(() => {
+        if (!profile?.user_id) return
+        fetchMyTokens(profile.user_id).then((t) => setAutoTokens(t.myocAuto), () => setAutoTokens(0))
+    }, [profile?.user_id, reload])
     const windowId = w?.id ?? null
 
     useEffect(() => {
@@ -191,6 +200,7 @@ export function SuggestView({ window: w, phase, now }: { window: MyocWindow | nu
                                             <Button variant="tinted" size="md" aria-label={`Edit ${i.name}`} onClick={() => setEditing(i)}>
                                                 Edit
                                             </Button>
+                                            {autoTokens > 0 && i.status === "submitted" && <AutoAcceptButton ideaId={i.id} ideaName={i.name} onDone={refresh} />}
                                             <Button variant="dangerOutline" size="md" aria-label={`Withdraw ${i.name}`} loading={withdrawing === i.id} loadingLabel="Withdrawing…" onClick={() => void withdraw(i)}>
                                                 Withdraw
                                             </Button>

@@ -1,6 +1,8 @@
+import { Flair } from "../ui/Flair"
+import { ringClass, useCosmetic } from "../lib/shop/cosmetics"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Award, Calendar, LineChart, Shapes, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
+import { Award, Calendar, LineChart, Shapes, ShoppingBag, Ticket, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
 import { supabase } from "../supabaseClient"
 import { isAssembly } from "../lib/assembly"
 import { useUserData } from "../context/UserContenxt"
@@ -27,12 +29,13 @@ const ProfilePage = () => {
     const [editOpen, setEditOpen] = useState(false)
 
     const name = displayName(member, profile)
+    const myCos = useCosmetic({ memberId: member?.id, name })
     return (
         <Screen title="You" width="wide">
             <div className="flex items-center gap-4 pb-6">
-                <Avatar id={member?.id ?? profile?.user_id ?? name} name={name || "You"} src={profile?.image_url} size={96} ring="pebble" />
+                <Avatar id={member?.id ?? profile?.user_id ?? name} name={name || "You"} src={profile?.image_url} size={96} ring="pebble" cosmeticRing={ringClass(myCos?.ring)} />
                 <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-title-1">{name}</h2>
+                    <h2 className="truncate text-title-1">{name}<Flair memberId={member?.id} name={name} /></h2>
                     {profile?.email && <p className="truncate text-subhead text-label-2">{profile.email}</p>}
                     <div className="mt-2">
                         <Button variant="secondary" size="sm" icon={<Pencil aria-hidden className="size-4" />} onClick={() => setEditOpen(true)}>Edit profile</Button>
@@ -55,6 +58,7 @@ const ProfilePage = () => {
                             <ListRow title="New ballot" leading={icon(Plus)} chevron to="/app/profile/ballots/create" />
                             <ListRow title="Manage ballots" leading={icon(SquareCheckBig)} chevron to="/app/profile/ballots" />
                             <ListRow title="Award claims" subtitle="Approve awards members claim" leading={icon(Award)} chevron to="/app/profile/award-claims" />
+                            <ListRow title="Shop requests" subtitle="Approve polls, footnotes and awards" leading={icon(ShoppingBag)} chevron to="/app/profile/shop-requests" />
                             <ListRow title="Members" leading={icon(Users)} chevron to="/app/profile/members" />
                             <ListRow title="The envelope" leading={icon(KeyRound)} chevron to="/app/profile/release" />
                             <ListRow title="Season and ceremony date" leading={icon(Calendar)} chevron onClick={() => setManageOpen(true)} />
@@ -69,6 +73,8 @@ const ProfilePage = () => {
                     </GroupedSection>
                     <GroupedSection header="Labs">
                         <ListRow title="Joke generator" leading={icon(Laugh)} chevron onClick={() => setJokeOpen(true)} />
+                        <ListRow title="Shop" subtitle="Spend your credits" leading={icon(ShoppingBag)} chevron to="/app/profile/labs/shop" />
+                        <ListRow title="Tickets" subtitle="Your acceptance speech tickets" leading={icon(Ticket)} chevron to="/app/profile/labs/tickets" />
                         <ListRow title="Markets" subtitle="Predict the winners with play credits" leading={icon(LineChart)} chevron to="/app/profile/labs/markets" />
                         {!isAssembly(member?.name) && <ListRow title="Shape sorter" subtitle="Fit the blocks into the holes" leading={icon(Shapes)} chevron to="/app/profile/labs/shapes" />}
                         <ListRow title="Balls" subtitle="Toss everyone around" leading={icon(CircleDot)} chevron to="/app/profile/labs/balls" />

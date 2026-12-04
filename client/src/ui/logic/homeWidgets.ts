@@ -2,7 +2,7 @@ import type { PebbleName } from "../tokens"
 
 export type WidgetId =
     | "ceremony" | "countdown" | "pending" | "ballotCloses" | "progress" | "myoc" | "yourStats" | "leaderboardPeek" | "latestWinners"
-    | "careerLine" | "trophyCase" | "labRecords"
+    | "careerLine" | "trophyCase" | "labRecords" | "victoryLap" | "hotTake"
     | "notVoted" | "attention" | "ballotHealth" | "tiebreak" | "revealReadiness"
 
 /** The pebble used for the widget's accent edge and its Customize dot. */
@@ -35,6 +35,8 @@ export const WIDGETS: readonly WidgetDef[] = [
     { id: "labRecords", title: "Lab records", blurb: "Your best streak and slot jackpots", adminOnly: false, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 1, color: "grape" },
     { id: "latestWinners", title: "Latest winners", blurb: "Who just won", adminOnly: false, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 2, color: "tangerine" },
     { id: "leaderboardPeek", title: "Leaderboard", blurb: "Top of the standings", adminOnly: false, requiresRelease: true, defaultMember: false, defaultCommittee: false, span: 2, color: "strawberry" },
+    { id: "victoryLap", title: "Victory lap", blurb: "A member's win, celebrated", adminOnly: false, requiresRelease: true, defaultMember: true, defaultCommittee: true, span: 2, color: "lemon" },
+    { id: "hotTake", title: "Hot take", blurb: "A yes or no poll about the results", adminOnly: false, requiresRelease: true, defaultMember: true, defaultCommittee: true, span: 2, color: "tangerine" },
     { id: "notVoted", title: "Who hasn't voted", blurb: "Members who haven't voted yet", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: true, span: 2, color: "grape" },
     { id: "attention", title: "Needs your attention", blurb: "Things that need a committee decision", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 2, color: "cherry" },
     { id: "ballotHealth", title: "Ballot health", blurb: "How complete the ballot is", adminOnly: true, requiresRelease: false, defaultMember: false, defaultCommittee: false, span: 1, color: "strawberry" },

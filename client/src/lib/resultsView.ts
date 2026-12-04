@@ -23,6 +23,8 @@ export type ResultCard = {
   note: string | null
   pending: boolean
   ballot?: string
+  /** Footnotes members bought for this result (committee approved). */
+  asterisks?: { text: string; name: string }[]
 }
 
 const NOTES: Partial<Record<DecidedBy, string>> = {
@@ -33,9 +35,9 @@ const NOTES: Partial<Record<DecidedBy, string>> = {
 
 const DISPLAY_ORDER: Record<1 | 2 | 3, number> = { 2: 0, 1: 1, 3: 2 }
 
-export function buildResultCards(categories: Category[], results: Record<string, ResultRow>): ResultCard[] {
+export function buildResultCards(categories: Category[], results: Record<string, ResultRow>, asterisks: Record<string, { text: string; name: string }[]> = {}): ResultCard[] {
   return categories.map((category, i) => {
-    const base = { category_id: category.id, number: i + 1, name: category.name, ballot: category.ballot_name }
+    const base = { category_id: category.id, number: i + 1, name: category.name, ballot: category.ballot_name, ...(asterisks[category.id]?.length ? { asterisks: asterisks[category.id] } : {}) }
     const row = results[category.id]
     const byId = new Map(category.nominees.map(n => [n.id, n]))
     const nameOf = (id: string) => byId.get(id)?.display_name ?? "Unknown nominee"

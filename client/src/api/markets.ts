@@ -17,7 +17,7 @@ export type MarketView = {
     history: number[][]
     myShares: Record<string, number>
 }
-export type LeaderRow = { user_id: string; name: string; balance: number }
+export type LeaderRow = { user_id: string; name: string; balance: number; /** Lifetime market profit; shopping and game earnings do not move it. Older databases omit it. */ profit?: number }
 
 type Raw = {
     markets: { id: string; category_id: string | null; status: string; kind?: string; title?: string | null; metric?: string | null; line_value?: number | string | null }[]

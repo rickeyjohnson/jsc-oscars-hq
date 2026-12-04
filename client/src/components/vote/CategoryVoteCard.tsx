@@ -1,3 +1,4 @@
+import ExtraVoteButton, { type ExtraVoteState } from "./ExtraVoteButton"
 import { useEffect, useRef, useState } from "react"
 import { Check } from "lucide-react"
 import type { Category, Member } from "../../types"
@@ -31,6 +32,8 @@ type Props = {
     onAddGroup: (memberIds: string[]) => void
     groupOpen: boolean
     onGroupOpenChange: (open: boolean) => void
+    /** Set when the member holds a shop extra vote token (or spent one on this ballot). */
+    extraVote?: { ballotId: string; state: ExtraVoteState; onSpent: () => void }
 }
 
 export { nomineeKey }
@@ -152,6 +155,8 @@ const CategoryVoteCard = (p: Props) => {
                     </div>
                 </div>
             )}
+
+            {selectedId && !readOnly && p.extraVote && <ExtraVoteButton ballotId={p.extraVote.ballotId} categoryId={category.id} state={p.extraVote.state} onSpent={p.extraVote.onSpent} />}
 
             {selectedId && !readOnly && (
                 <Button className="mt-2" variant="link" size="md" onClick={p.onClear}>

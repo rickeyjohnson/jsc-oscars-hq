@@ -28,9 +28,12 @@ import TrophyShelf from "./pages/labs/TrophyShelf"
 import ManageBallotsPage from "./pages/committee/ManageBallotsPage"
 import VoteStickers from "./pages/labs/VoteStickers"
 import MarketsPage from "./pages/MarketsPage"
+import ShopPage from "./pages/ShopPage"
+import Tickets from "./pages/labs/Tickets"
 import ShapeSorter from "./pages/assembly/ShapeSorter"
 import ClaimAwardPage from "./pages/ClaimAwardPage"
 import AwardClaimsPage from "./pages/committee/AwardClaimsPage"
+import ShopQueuePage from "./pages/committee/ShopQueuePage"
 import BallotAdminPage from "./pages/committee/BallotAdminPage"
 import BallotPreviewPage from "./pages/committee/BallotPreviewPage"
 import SubmitBallotPage from "./pages/SubmitBallotPage"
@@ -46,6 +49,7 @@ import { ConfirmProvider } from "./ui/ConfirmProvider"
 // Dev-only: the constant folds to null in production builds, so the gallery is tree-shaken out.
 const DesignGallery = import.meta.env.DEV ? lazy(() => import("./dev/DesignGallery")) : null
 const MarketsMock = import.meta.env.DEV ? lazy(() => import("./dev/MarketsMock")) : null
+const ShopMock = import.meta.env.DEV ? lazy(() => import("./dev/ShopMock")) : null
 const ShapesMock = import.meta.env.DEV ? lazy(() => import("./dev/ShapesMock")) : null
 
 // Rendered after <Routes> so its effect runs last and wins over any tab-level title.
@@ -78,6 +82,16 @@ const App = () => {
                         element={
                             <Suspense fallback={null}>
                                 <ShapesMock />
+                            </Suspense>
+                        }
+                    />
+                )}
+                {ShopMock && (
+                    <Route
+                        path="/dev/shop"
+                        element={
+                            <Suspense fallback={null}>
+                                <ShopMock />
                             </Suspense>
                         }
                     />
@@ -139,6 +153,8 @@ const App = () => {
                     <Route path="profile/wrapped" element={<WrappedPage />} />
                     <Route path="profile/labs/stickers" element={<VoteStickers />} />
                     <Route path="profile/labs/markets" element={<MarketsPage />} />
+                    <Route path="profile/labs/shop" element={<ShopPage />} />
+                    <Route path="profile/labs/tickets" element={<Tickets />} />
                     <Route path="profile/labs/shapes" element={<ShapeSorter />} />
                     <Route path="profile/labs/trophies" element={<TrophyShelf />} />
                     <Route
@@ -153,6 +169,7 @@ const App = () => {
                         <Route path="profile/ballots/:ballotId" element={<BallotAdminPage />} />
                         <Route path="profile/ballots/:ballotId/preview" element={<BallotPreviewPage />} />
                         <Route path="profile/award-claims" element={<AwardClaimsPage />} />
+                        <Route path="profile/shop-requests" element={<ShopQueuePage />} />
                         <Route path="profile/members" element={<MemberNamesPage />} />
                         <Route path="profile/release" element={<ReleasePage />} />
                     </Route>

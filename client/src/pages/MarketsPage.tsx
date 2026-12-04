@@ -10,6 +10,7 @@ import { creditsForShares, prices, sharesForCredits } from "../lib/markets/lmsr"
 import { seedPrices } from "../lib/markets/seed"
 import { tradeAccess, type TradeAccess } from "../lib/markets/access"
 import { fieldCls } from "../components/committee/ActionSheet"
+import { Flair } from "../ui/Flair"
 import { Button } from "../ui/Button"
 import { Card } from "../ui/Card"
 import { Chip } from "../ui/Chip"
@@ -515,7 +516,7 @@ export default function MarketsPage() {
                                 <Card className="!p-0 divide-y divide-sep overflow-hidden">
                                     <p className="px-4 pt-3 text-footnote text-label-2">Counts your credits on hand. Shares you hold count once results are revealed and paid out.</p>
                                     {board.map((r, i) => (
-                                        <ListRow key={r.user_id} title={`${i + 1}. ${r.name}`} leading={<MemberAvatar name={r.name} size={40} decorative />} trailing={<span className="text-callout font-bold">{f1(Number(r.balance))} cr</span>} />
+                                        <ListRow key={r.user_id} title={<>{`${i + 1}. ${r.name}`}<Flair name={r.name} /></>} leading={<MemberAvatar name={r.name} size={40} decorative />} trailing={<span className="text-callout font-bold">{(Number(r.profit ?? r.balance - 100) >= 0 ? "+" : "") + f1(Number(r.profit ?? r.balance - 100))} cr</span>} />
                                     ))}
                                 </Card>
                             )

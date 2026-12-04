@@ -14,6 +14,7 @@ import { supabase } from "../supabaseClient"
 import { ChatButton } from "../components/chat/ChatButton"
 import { clearAll } from "../lib/cache/clear"
 import { isAssembly } from "../lib/assembly"
+import { loadCosmetics } from "../lib/shop/cosmetics"
 
 const DESKTOP = "(min-width: 1024px)"
 
@@ -48,6 +49,13 @@ function usePendingCount(): number {
         }
     }, [])
     return count
+}
+
+/** Everyone's shop rings and titles, loaded once for the session. */
+function useLoadCosmetics(enabled: boolean) {
+    useEffect(() => {
+        if (enabled) void loadCosmetics()
+    }, [enabled])
 }
 
 function useTextFocus(enabled: boolean): boolean {
@@ -85,6 +93,7 @@ export function AppShell() {
     const { profile, member } = useUserData()
     const desktop = useIsDesktop()
     const badge = usePendingCount()
+    useLoadCosmetics(Boolean(profile))
     const [slot, setSlot] = useState<HTMLElement | null>(null)
     const [hideTabBar, setHideTabBar] = useState(false)
     const typing = useTextFocus(!desktop)

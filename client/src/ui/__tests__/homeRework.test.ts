@@ -46,9 +46,9 @@ describe("widget registry rework", () => {
         expect(byId.yourStats.requiresRelease).toBe(false)
         expect(byId.leaderboardPeek.requiresRelease).toBe(true)
     })
-    it("default layouts: 9 / 9 / 10", () => {
+    it("default layouts: 9 / 11 / 10 (the shop's victory lap and hot take appear after the reveal)", () => {
         expect(resolveWidgets(null, { isCommittee: false, released: false })).toHaveLength(9)
-        expect(resolveWidgets(null, { isCommittee: false, released: true })).toHaveLength(9)
+        expect(resolveWidgets(null, { isCommittee: false, released: true })).toHaveLength(11)
         expect(resolveWidgets(null, { isCommittee: true, released: false })).toHaveLength(10)
         expect(resolveWidgets(defaultPrefs(true), { isCommittee: true, released: false })).toHaveLength(10)
     })
@@ -70,6 +70,7 @@ describe("widget colors", () => {
             "careerLine": "sky",
             "ceremony": "lemon",
             "countdown": "grape",
+            "hotTake": "tangerine",
             "labRecords": "grape",
             "latestWinners": "tangerine",
             "leaderboardPeek": "strawberry",
@@ -80,6 +81,7 @@ describe("widget colors", () => {
             "revealReadiness": "lemon",
             "tiebreak": "lime",
             "trophyCase": "lemon",
+            "victoryLap": "lemon",
             "yourStats": "grape",
           }
         `)
