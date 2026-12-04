@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Button } from "../../ui/Button"
 import { Sheet } from "../../ui/Sheet"
 import { SheetActions } from "../../ui/SheetActions"
+import ExportStatsCsvButton from "./ExportStatsCsvButton"
 import ExportCsvButton from "./ExportCsvButton"
 import { WinnerPicker } from "./WinnerPicker"
 import { Chip } from "../../ui/Chip"
@@ -134,7 +135,10 @@ export default function ResultsSection({ phase, views, results, nameOf, finished
                                     <p className="truncate text-callout font-bold">{c.label}</p>
                                     <p className="truncate text-footnote text-label-2">{c.detail}</p>
                                 </div>
-                                <ExportCsvButton ballotId={c.ballot.id} ballotName={c.ballot.name} />
+                                <div className="flex shrink-0 flex-wrap items-start justify-end gap-2">
+                                    {c.ballot.round === "main" && <ExportStatsCsvButton ballotId={c.ballot.id} ballotName={c.ballot.name} />}
+                                    <ExportCsvButton ballotId={c.ballot.id} ballotName={c.ballot.name} />
+                                </div>
                             </li>
                         ))}
                     </ul>
