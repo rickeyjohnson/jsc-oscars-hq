@@ -7,6 +7,7 @@ import { shouldAskForPhoto } from "../lib/photoPrompt"
 import ProfileSetup from "../components/ProfileSetup"
 import { useAuth } from "../context/AuthContext"
 import { useUserData } from "../context/UserContenxt"
+import { LiveHomeCard } from "../components/live/LiveHomeCard"
 import { Screen } from "../ui/Screen"
 import { Skeleton, SkeletonScreen } from "../ui/Skeleton"
 import { useToast } from "../ui/Toast"
@@ -88,6 +89,7 @@ const HomeBody = ({ userId, isCommittee, name, memberId, imageUrl, hold }: { use
         >
             <div className="mx-auto max-w-[1280px]">
                 <p className="mb-4 text-title-1 sm:text-large-title">{name ? `Hey ${name}.` : "Hey."}</p>
+                <LiveHomeCard />
                 {totalFailure && <ErrorState title="Couldn't load Home" body="Check your connection and try again." onRetry={state.reload} />}
                 {reminder && (
                     <Link to={`/app/ballots/${reminder.ballot.id}`} className="mb-4 flex min-h-11 items-center justify-between gap-3 rounded-card bg-surface p-3">

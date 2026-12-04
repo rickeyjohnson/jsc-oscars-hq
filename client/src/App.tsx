@@ -34,6 +34,9 @@ import ShapeSorter from "./pages/assembly/ShapeSorter"
 import ClaimAwardPage from "./pages/ClaimAwardPage"
 import AwardClaimsPage from "./pages/committee/AwardClaimsPage"
 import ShopQueuePage from "./pages/committee/ShopQueuePage"
+import LiveAdminPage from "./pages/committee/LiveAdminPage"
+import LiveScreenPage from "./pages/committee/LiveScreenPage"
+import LivePage from "./pages/LivePage"
 import BallotAdminPage from "./pages/committee/BallotAdminPage"
 import BallotPreviewPage from "./pages/committee/BallotPreviewPage"
 import SubmitBallotPage from "./pages/SubmitBallotPage"
@@ -50,6 +53,7 @@ import { ConfirmProvider } from "./ui/ConfirmProvider"
 const DesignGallery = import.meta.env.DEV ? lazy(() => import("./dev/DesignGallery")) : null
 const MarketsMock = import.meta.env.DEV ? lazy(() => import("./dev/MarketsMock")) : null
 const ShopMock = import.meta.env.DEV ? lazy(() => import("./dev/ShopMock")) : null
+const LiveMock = import.meta.env.DEV ? lazy(() => import("./dev/LiveMock")) : null
 const ShapesMock = import.meta.env.DEV ? lazy(() => import("./dev/ShapesMock")) : null
 
 // Rendered after <Routes> so its effect runs last and wins over any tab-level title.
@@ -96,6 +100,16 @@ const App = () => {
                         }
                     />
                 )}
+                {LiveMock && (
+                    <Route
+                        path="/dev/live"
+                        element={
+                            <Suspense fallback={null}>
+                                <LiveMock />
+                            </Suspense>
+                        }
+                    />
+                )}
                 {MarketsMock && (
                     <Route
                         path="/dev/markets"
@@ -122,6 +136,20 @@ const App = () => {
                 />
 
                 <Route
+                    path="/live"
+                    element={
+                        <RequireAuth>
+                            <UserDataProvider>
+                                <ClaimGate>
+                                    <RequireCommittee>
+                                        <LiveScreenPage />
+                                    </RequireCommittee>
+                                </ClaimGate>
+                            </UserDataProvider>
+                        </RequireAuth>
+                    }
+                />
+                <Route
                     path="/app"
                     element={
                         <RequireAuth>
@@ -141,6 +169,7 @@ const App = () => {
                     <Route path="results/previous" element={<Navigate to="/app/results?view=leaderboard" replace />} />
                     <Route path="results/members/:memberId" element={<MemberStatsPage />} />
                     <Route path="stats" element={<Navigate to="/app/results?view=leaderboard" replace />} />
+                    <Route path="live" element={<LivePage />} />
                     <Route path="profile" element={<ProfilePage />} />
                     <Route path="profile/settings" element={<SettingsPage />} />
                     <Route path="profile/settings/claim-award" element={<ClaimAwardPage />} />
@@ -170,7 +199,8 @@ const App = () => {
                         <Route path="profile/ballots/:ballotId/preview" element={<BallotPreviewPage />} />
                         <Route path="profile/award-claims" element={<AwardClaimsPage />} />
                         <Route path="profile/shop-requests" element={<ShopQueuePage />} />
-                        <Route path="profile/members" element={<MemberNamesPage />} />
+                        <Route path="profile/live" element={<LiveAdminPage />} />
+                                                <Route path="profile/members" element={<MemberNamesPage />} />
                         <Route path="profile/release" element={<ReleasePage />} />
                     </Route>
                     <Route path="*" element={<NotFound />} />

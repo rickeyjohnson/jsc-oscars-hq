@@ -2,7 +2,7 @@ import { Flair } from "../ui/Flair"
 import { ringClass, useCosmetic } from "../lib/shop/cosmetics"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Award, Calendar, LineChart, Shapes, ShoppingBag, Ticket, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Settings, SquareCheckBig, Users } from "lucide-react"
+import { Award, Calendar, LineChart, Shapes, ShoppingBag, Ticket, CircleDot, KeyRound, Laugh, LogOut, Stamp, Trophy, Dices, ArrowUpDown, Pencil, Plus, Sparkles, Radio, Settings, SquareCheckBig, Users } from "lucide-react"
 import { supabase } from "../supabaseClient"
 import { isAssembly } from "../lib/assembly"
 import { useUserData } from "../context/UserContenxt"
@@ -57,6 +57,7 @@ const ProfilePage = () => {
                         <GroupedSection header="Committee">
                             <ListRow title="New ballot" leading={icon(Plus)} chevron to="/app/profile/ballots/create" />
                             <ListRow title="Manage ballots" leading={icon(SquareCheckBig)} chevron to="/app/profile/ballots" />
+                            <ListRow title="Live ballot" subtitle="Pre-make it, start it, run it at the ceremony" leading={icon(Radio)} chevron to="/app/profile/live" />
                             <ListRow title="Award claims" subtitle="Approve awards members claim" leading={icon(Award)} chevron to="/app/profile/award-claims" />
                             <ListRow title="Shop requests" subtitle="Approve polls, footnotes and awards" leading={icon(ShoppingBag)} chevron to="/app/profile/shop-requests" />
                             <ListRow title="Members" leading={icon(Users)} chevron to="/app/profile/members" />
