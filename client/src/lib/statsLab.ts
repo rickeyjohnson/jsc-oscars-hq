@@ -18,6 +18,12 @@ export const MIN_RATE_NOMS_SEM = 5
 export const PAR_BAND = 0.5
 
 /** "Fall 25" -> "F25", "Spring 24" -> "S24", "Fall 2026" -> "F26". Anything else: its first 4 characters. */
+/** A season row's name ("JSC Oscars Fall 2026") as the semester label the stats use ("Fall 26"); other names pass through. */
+export function semesterLabel(name: string): string {
+    const m = /(fall|spring)\s+(?:20)?(\d{2})\b/i.exec(name)
+    return m ? `${m[1][0].toUpperCase()}${m[1].slice(1).toLowerCase()} ${m[2]}` : name.trim()
+}
+
 export function shortLabel(label: string): string {
     const m = /^(fall|spring)\s+(?:20)?(\d{2})$/i.exec(label.trim())
     return m ? `${m[1][0].toUpperCase()}${m[2]}` : label.trim().slice(0, 4)

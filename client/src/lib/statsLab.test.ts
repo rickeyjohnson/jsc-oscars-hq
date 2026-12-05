@@ -182,3 +182,12 @@ describe("compareMembers", () => {
         expect(compareMembers(t, A, B).verdict).toBe("even")
     })
 })
+
+import { semesterLabel as semLabel } from "./statsLab"
+describe("semesterLabel", () => {
+    it("turns a season name into the semester label", () => {
+        expect(semLabel("JSC Oscars Fall 2026")).toBe("Fall 26")
+        expect(semLabel("Spring 25")).toBe("Spring 25")
+        expect(semLabel("Winter Special")).toBe("Winter Special")
+    })
+})
