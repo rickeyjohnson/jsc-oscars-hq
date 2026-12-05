@@ -23,7 +23,10 @@ export function buildShelf(model: StatsModel, memberId: string, awards: AwardRow
             used.add(a.id)
             out.push({ key: a.id, semester: label, award: a.award, awardId: a.id, verified: a.verified !== false })
         })
-        for (let i = 0; i < Math.max(0, wins - named.length); i++) out.push({ key: `${label}-${i}`, semester: label, award: null, awardId: null })
+        // Wins counted from this app know their category: name the empty slots after it (skipping ones the member already named).
+        const taken = new Set(named.map((a) => a.award.trim().toLowerCase()))
+        const names = (model.wonNames?.[memberId]?.[label] ?? []).filter((n) => !taken.has(n.trim().toLowerCase()))
+        for (let i = 0; i < Math.max(0, wins - named.length); i++) out.push({ key: `${label}-${i}`, semester: label, award: names[i] ?? null, awardId: null })
     }
     for (const a of mine) if (!used.has(a.id)) out.push({ key: a.id, semester: a.semester, award: a.award, awardId: a.id, verified: a.verified !== false })
     return out

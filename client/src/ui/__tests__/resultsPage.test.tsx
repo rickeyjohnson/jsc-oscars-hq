@@ -9,7 +9,7 @@ import { fetchMemberAvatars, fetchMemberDirectory, fetchMembers } from "../../ap
 import { fetchPastStats } from "../../api/pastStats"
 import type { Category, ResultRow, Season } from "../../types"
 
-vi.mock("../../api/ballots", () => ({ fetchCurrentSeason: vi.fn() }))
+vi.mock("../../api/ballots", () => ({ fetchCurrentSeason: vi.fn(), fetchSeasons: vi.fn(async () => []) }))
 vi.mock("../../api/results", () => ({ fetchSeasonResults: vi.fn() }))
 vi.mock("../../api/members", () => ({ fetchMemberAvatars: vi.fn(), fetchMembers: vi.fn(), fetchMemberDirectory: vi.fn() }))
 vi.mock("../../api/pastStats", () => ({ fetchPastStats: vi.fn(), PAST_STATS_UNAVAILABLE: "Previous stats aren't available yet" }))

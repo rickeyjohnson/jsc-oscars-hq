@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import { motion, useReducedMotion } from "motion/react"
 import { Mail, MailOpen } from "lucide-react"
 import { Button } from "./Button"
@@ -24,8 +25,9 @@ export function Envelope({ onDone, progress }: { onDone: () => void; progress?: 
     }, [onDone, frozen])
 
     const Icon = open ? MailOpen : Mail
-    return (
-        <div ref={root} role="dialog" aria-modal="true" aria-labelledby="envelope-title" className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-8 bg-pebble-lemon px-gutter text-center text-on-pebble-lemon">
+    // In the body, so no transformed or clipped parent (page transitions, the tab bar area) can stop it short of the screen edges.
+    return createPortal(
+        <div ref={root} role="dialog" aria-modal="true" aria-labelledby="envelope-title" className="fixed inset-0 z-[80] flex h-dvh flex-col items-center justify-center gap-8 bg-pebble-lemon px-gutter text-center text-on-pebble-lemon">
             <motion.div
                 aria-hidden
                 initial={reduce || frozen ? false : { scale: 0.6, opacity: 0, rotate: -8 }}
@@ -40,6 +42,7 @@ export function Envelope({ onDone, progress }: { onDone: () => void; progress?: 
             <Button variant="primary" size="lg" onClick={onDone}>
                 See the winners
             </Button>
-        </div>
+        </div>,
+        document.body,
     )
 }

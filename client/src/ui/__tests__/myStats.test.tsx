@@ -6,10 +6,10 @@ import { join } from "node:path"
 import { MemoryRouter } from "react-router-dom"
 import { STAT_MEMBERS, STAT_ROWS } from "../../test/statsFixture"
 
-const api = vi.hoisted(() => ({ fetchPastStats: vi.fn(), fetchMembers: vi.fn(), fetchMemberDirectory: vi.fn(), fetchCurrentSeason: vi.fn(), fetchSeasonResults: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchPastStats: vi.fn(), fetchMembers: vi.fn(), fetchMemberDirectory: vi.fn(), fetchCurrentSeason: vi.fn(), fetchSeasons: vi.fn(async () => []), fetchSeasonResults: vi.fn() }))
 vi.mock("../../api/pastStats", () => ({ fetchPastStats: api.fetchPastStats, PAST_STATS_UNAVAILABLE: "Previous stats aren't available yet" }))
 vi.mock("../../api/members", () => ({ fetchMembers: api.fetchMembers, fetchMemberDirectory: api.fetchMemberDirectory }))
-vi.mock("../../api/ballots", () => ({ fetchCurrentSeason: api.fetchCurrentSeason, fetchInspiredCategories: () => Promise.resolve([]) }))
+vi.mock("../../api/ballots", () => ({ fetchCurrentSeason: api.fetchCurrentSeason, fetchSeasons: api.fetchSeasons, fetchInspiredCategories: () => Promise.resolve([]) }))
 vi.mock("../../api/results", () => ({ fetchSeasonResults: api.fetchSeasonResults }))
 let who = "m-Rickey"
 vi.mock("../../context/UserContenxt", () => ({ useUserData: () => ({ profile: { is_committee: false }, member: { id: who, name: who.slice(2) }, loading: false }) }))
@@ -74,7 +74,7 @@ describe("My stats (You tab)", () => {
     })
     it("before release the live season is completely hidden: not requested, locked note, totals unchanged", async () => {
         view()
-        await screen.findByText(/Fall 2026 is locked/)
+        await screen.findByText(/Fall 26 is locked/)
         expect(api.fetchSeasonResults).not.toHaveBeenCalled()
         expect(within(tile("Wins")).getByText("24")).toBeTruthy()
         expect(screen.queryAllByText(/in 7 of 7/)).toHaveLength(0)
@@ -88,7 +88,7 @@ describe("My stats (You tab)", () => {
         view()
         await waitFor(() => expect(screen.getAllByText(/in 7 of 7 semesters/).length).toBeGreaterThan(0))
         expect(within(tile("Wins")).getByText("25")).toBeTruthy()
-        expect(screen.queryByText(/Fall 2026 is locked/)).toBeNull()
+        expect(screen.queryByText(/Fall 26 is locked/)).toBeNull()
     })
     it("a member with a gap shows dashes, not zeros, and a one-semester trend message when needed", async () => {
         who = "m-Demichael"

@@ -20,7 +20,8 @@ import { useStatsData } from "./stats/useStatsData"
 import { useMyocHome } from "./home/useMyocHome"
 import { myocHomeView } from "../lib/myoc"
 import { closingSoonReminder } from "../lib/voting"
-import { closesShort } from "../lib/time"
+import { ceremonyOver, closesShort } from "../lib/time"
+import { Confetti } from "../components/live/Confetti"
 import { HomeWidget } from "./home/widgets"
 import { FirstRunGuide } from "./FirstRunGuide"
 import { hasSeenGuide, markGuideSeen } from "../ui/logic/firstRun"
@@ -62,7 +63,9 @@ const HomeBody = ({ userId, isCommittee, name, memberId, imageUrl, hold }: { use
     // undefined = still loading: hold the cell as a skeleton so the card does not pop in and shift the grid.
     const showMyoc = myoc === undefined || (myoc !== null && myocHomeView(myoc.window, myoc.sent, now) !== null)
     const reminder = state.data && !totalFailure ? closingSoonReminder(state.data.summaries, now) : null
-    const memberWidgets = widgets.filter((w) => !w.adminOnly && (w.id !== "myoc" || showMyoc))
+    // Once the ceremony has passed, the date and countdown have nothing left to say: show a banner and confetti instead.
+    const over = Boolean(state.data) && !totalFailure && ceremonyOver(state.data?.season?.ceremony_at, now)
+    const memberWidgets = widgets.filter((w) => !w.adminOnly && (w.id !== "myoc" || showMyoc) && !(over && (w.id === "ceremony" || w.id === "countdown")))
     const committeeWidgets = isCommittee ? widgets.filter((w) => w.adminOnly) : []
 
     const change = (next: HomePrefs) => {
@@ -89,6 +92,15 @@ const HomeBody = ({ userId, isCommittee, name, memberId, imageUrl, hold }: { use
         >
             <div className="mx-auto max-w-[1280px]">
                 <p className="mb-4 text-title-1 sm:text-large-title">{name ? `Hey ${name}.` : "Hey."}</p>
+                {over && (
+                    <>
+                        <div aria-hidden className="pointer-events-none fixed inset-0 z-40"><Confetti count={90} /></div>
+                        <div role="status" className="mb-4 rounded-card bg-surface p-4 text-center">
+                            <p className="text-title-2 font-display">The Oscars are over 🏆</p>
+                            <p className="mt-1 text-subhead text-label-2">Thanks for voting. See you next season.</p>
+                        </div>
+                    </>
+                )}
                 <LiveHomeCard />
                 {totalFailure && <ErrorState title="Couldn't load Home" body="Check your connection and try again." onRetry={state.reload} />}
                 {reminder && (

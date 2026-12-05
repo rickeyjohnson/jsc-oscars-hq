@@ -60,3 +60,12 @@ export const closesShort = (closesAt: Date, now: Date): string => {
     if (h >= 1) return `Closes in ${h}h`
     return `Closes in ${Math.max(1, Math.floor(ms / 60_000))}m`
 }
+
+/** The Oscars are over from the start of the day after the ceremony (device local time). No date set = not over. */
+export const ceremonyOver = (ceremonyAt: string | null | undefined, now: Date): boolean => {
+    if (!ceremonyAt) return false
+    const c = new Date(ceremonyAt)
+    if (Number.isNaN(c.getTime())) return false
+    const nextDay = new Date(c.getFullYear(), c.getMonth(), c.getDate() + 1)
+    return now.getTime() >= nextDay.getTime()
+}

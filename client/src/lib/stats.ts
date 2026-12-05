@@ -46,3 +46,24 @@ export function nomineeStats(
   }
   return { members, others }
 }
+
+/** For each member, the categories they won, as shelf names: "Best Dressed", or "Best Duo (with Sam)" for a group win. Ties (no winner) and practice ballots are skipped. */
+export function winNames(
+  results: ResultRow[],
+  categories: { id: string; name: string }[],
+  nominees: Record<string, Nominee>,
+  memberName: (id: string) => string,
+): Record<string, string[]> {
+  const catName = new Map(categories.map((c) => [c.id, c.name]))
+  const out: Record<string, string[]> = {}
+  for (const row of results) {
+    const nominee = row.winner_nominee_id ? nominees[row.winner_nominee_id] : undefined
+    const cat = catName.get(row.category_id)
+    if (!nominee || !cat) continue
+    for (const m of nominee.member_ids) {
+      const others = nominee.member_ids.filter((x) => x !== m).map(memberName)
+      ;(out[m] ??= []).push(others.length > 0 ? `${cat} (with ${others.join(", ")})` : cat)
+    }
+  }
+  return out
+}

@@ -5,10 +5,10 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom"
 import { STAT_MEMBERS, STAT_ROWS } from "../../test/statsFixture"
 import { buildModel } from "../../lib/statsLab"
 
-const api = vi.hoisted(() => ({ fetchPastStats: vi.fn(), fetchMembers: vi.fn(), fetchMemberDirectory: vi.fn(), fetchCurrentSeason: vi.fn(), fetchSeasonResults: vi.fn() }))
+const api = vi.hoisted(() => ({ fetchPastStats: vi.fn(), fetchMembers: vi.fn(), fetchMemberDirectory: vi.fn(), fetchCurrentSeason: vi.fn(), fetchSeasons: vi.fn(async () => []), fetchSeasonResults: vi.fn() }))
 vi.mock("../../api/pastStats", () => ({ fetchPastStats: api.fetchPastStats, PAST_STATS_UNAVAILABLE: "Previous stats aren't available yet" }))
 vi.mock("../../api/members", () => ({ fetchMembers: api.fetchMembers, fetchMemberDirectory: api.fetchMemberDirectory }))
-vi.mock("../../api/ballots", () => ({ fetchCurrentSeason: api.fetchCurrentSeason }))
+vi.mock("../../api/ballots", () => ({ fetchCurrentSeason: api.fetchCurrentSeason, fetchSeasons: api.fetchSeasons }))
 vi.mock("../../api/results", () => ({ fetchSeasonResults: api.fetchSeasonResults }))
 let who = "m-Rickey"
 vi.mock("../../context/UserContenxt", () => ({ useUserData: () => ({ profile: { is_committee: false }, member: { id: who, name: who.slice(2) }, loading: false }) }))
@@ -242,7 +242,7 @@ describe("Member stats page (read-only)", () => {
     })
     it("before release the live season stays locked on the read-only view too", async () => {
         page("m-Dakarai")
-        await waitFor(() => expect(screen.getByText(/Fall 2026 is locked/)).toBeTruthy())
+        await waitFor(() => expect(screen.getByText(/Fall 26 is locked/)).toBeTruthy())
         expect(api.fetchSeasonResults).not.toHaveBeenCalled()
     })
 })

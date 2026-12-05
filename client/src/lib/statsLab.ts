@@ -7,7 +7,8 @@ import type { Tally } from "./stats"
 
 export type Cell = { noms: number; wins: number } | null
 export type Sem = { label: string; short: string; order: number; /** Counted from slides: nominations are a lower bound. */ approx: boolean; current: boolean }
-export type StatsModel = { sems: Sem[]; members: { id: string; name: string }[]; cells: Record<string, Cell[]> }
+export type StatsModel = { sems: Sem[]; members: { id: string; name: string }[]; cells: Record<string, Cell[]>; /** Names of the categories each member won in a semester counted from this app (not past slides): member id -> semester label -> names. */ wonNames?: Record<string, Record<string, string[]>> }
+type SeasonTally = { label: string; tallies: Record<string, Tally>; /** member id -> category names won */ names?: Record<string, string[]> }
 
 /** Semesters counted from the slides (at most 3 nominees per category showed), so noms are lower bounds. */
 export const APPROX_LABELS = ["Fall 23", "Fall 24"]
@@ -37,10 +38,19 @@ export const fmtRate = (v: number | null, digits = 1): string => (v === null ? "
  * `current` is the live season, passed ONLY once its results are released: it becomes the last column.
  * Rows of unknown members are ignored. A row with 0 nominations is the same as no row.
  */
-export function buildModel(i: { rows: PastStatRow[]; members: { id: string; name: string }[]; current?: { label: string; tallies: Record<string, Tally> } | null }): StatsModel {
+export function buildModel(i: { rows: PastStatRow[]; members: { id: string; name: string }[]; current?: SeasonTally | null; /** Released seasons that are no longer the live one and are not in past stats yet, oldest first: columns before `current`. */ earlier?: SeasonTally[] }): StatsModel {
     const past = semesters(i.rows)
     const sems: Sem[] = past.map((s) => ({ label: s.label, short: shortLabel(s.label), order: s.order, approx: APPROX_LABELS.includes(s.label), current: false }))
-    if (i.current) sems.push({ label: i.current.label, short: shortLabel(i.current.label), order: (past.at(-1)?.order ?? 0) + 1, approx: false, current: true })
+    let order = past.at(-1)?.order ?? 0
+    const known = new Set(sems.map((s) => s.label))
+    const added: SeasonTally[] = []
+    for (const e of i.earlier ?? []) {
+        if (known.has(e.label)) continue
+        known.add(e.label)
+        sems.push({ label: e.label, short: shortLabel(e.label), order: ++order, approx: false, current: false })
+        added.push(e)
+    }
+    if (i.current) sems.push({ label: i.current.label, short: shortLabel(i.current.label), order: order + 1, approx: false, current: true })
     const index = new Map(sems.map((s, k) => [s.label, k]))
     const cells: Record<string, Cell[]> = {}
     for (const m of i.members) cells[m.id] = sems.map(() => null)
@@ -52,8 +62,11 @@ export function buildModel(i: { rows: PastStatRow[]; members: { id: string; name
         c.wins += t.wins
     }
     for (const r of i.rows) put(r.member_id, index.get(r.season_label) ?? -1, r)
+    for (const e of added) for (const [id, t] of Object.entries(e.tallies)) put(id, index.get(e.label) ?? -1, t)
     if (i.current) for (const [id, t] of Object.entries(i.current.tallies)) put(id, sems.length - 1, t)
-    return { sems, members: i.members.map((m) => ({ id: m.id, name: m.name })), cells }
+    const wonNames: Record<string, Record<string, string[]>> = {}
+    for (const e of [...added, ...(i.current ? [i.current] : [])]) for (const [id, list] of Object.entries(e.names ?? {})) (wonNames[id] ??= {})[e.label] = list
+    return { sems, members: i.members.map((m) => ({ id: m.id, name: m.name })), cells, wonNames }
 }
 
 export const nameOf = (m: StatsModel, id: string): string => m.members.find((x) => x.id === id)?.name ?? "Unknown"

@@ -191,3 +191,15 @@ describe("semesterLabel", () => {
         expect(semLabel("Winter Special")).toBe("Winter Special")
     })
 })
+
+describe("buildModel earlier seasons", () => {
+    const m2 = [{ id: "m-Ann", name: "Ann" }]
+    it("adds released earlier seasons as columns before the live one, skipping labels already in past stats", () => {
+        const rows = [row("Fall 25", 0, "Ann", 4, 2)]
+        const t = (wins: number) => ({ "m-Ann": { wins, noms: 3 } })
+        const m = buildModel({ rows, members: m2, earlier: [{ label: "Fall 25", tallies: t(9) }, { label: "Spring 26", tallies: t(1) }], current: { label: "Fall 26", tallies: t(2) } })
+        expect(m.sems.map((s) => s.label)).toEqual(["Fall 25", "Spring 26", "Fall 26"])
+        expect(m.cells["m-Ann"].map((c) => c?.wins)).toEqual([2, 1, 2])
+        expect(m.sems.map((s) => s.current)).toEqual([false, false, true])
+    })
+})

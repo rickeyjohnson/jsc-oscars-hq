@@ -33,3 +33,23 @@ describe("trophy shelf", () => {
         expect(chunk([], 5)).toEqual([])
     })
 })
+
+describe("trophy shelf from in-app seasons", () => {
+    it("a win in a released season (earlier or current) is a trophy, same as it is a win in stats", () => {
+        const m = buildModel({
+            rows: [row("mA", 1, 5, 1)],
+            members,
+            earlier: [{ label: "Spring 26", tallies: { mA: { wins: 2, noms: 3 } } }],
+            current: { label: "Fall 26", tallies: { mA: { wins: 1, noms: 2 } } },
+        })
+        expect(buildShelf(m, "mA", []).map((x) => x.semester)).toEqual(["Fall 26", "Spring 26", "Spring 26", "Fall 21"])
+    })
+})
+
+describe("trophy names from categories", () => {
+    it("names a win after its category, skips ones already named, leaves the rest unnamed", () => {
+        const m = buildModel({ rows: [], members, current: { label: "Fall 26", tallies: { mA: { wins: 3, noms: 4 } }, names: { mA: ["Best Dressed", "Best Duo (with B)"] } } })
+        const t = buildShelf(m, "mA", [{ id: "x", member_id: "mA", semester: "Fall 26", award: "best dressed" }])
+        expect(t.map((x) => x.award)).toEqual(["best dressed", "Best Duo (with B)", null])
+    })
+})
