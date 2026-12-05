@@ -3,6 +3,19 @@ export type PatchNote = { version: string; date: string; title: string; changes:
 /** Newest first. Add an entry here whenever something ships; the newest one is the app's version. */
 export const PATCH_NOTES: readonly PatchNote[] = [
     {
+        version: "1.10.0",
+        date: "Dec 5, 2026",
+        title: "Live ceremony",
+        changes: [
+            "Live voting at the ceremony: when a category opens, Home shows it and you vote on your phone. One vote each, no changes, and you can't vote for yourself or your own group. Results stay hidden until the winner is shown.",
+            "The committee runs it from a live screen: bars climb as votes come in, then the winner pops up with confetti. Winners can be added to results and stats afterwards.",
+            "After the Oscars, Home says the Oscars are over, drops the date and countdown, and rains confetti each time you open it.",
+            "Stats and trophies now keep every released season, not just the newest. A trophy for a win in this app is named after its category, like Best Dressed or Best Duo (with Sam).",
+            "The envelope screen now covers the whole phone screen.",
+            "Stats label this season Fall 26.",
+        ],
+    },
+    {
         version: "1.9.0",
         date: "Dec 3, 2026",
         title: "Credits and the shop",
